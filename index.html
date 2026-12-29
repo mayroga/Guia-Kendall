@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kendall Reading Mode — Answers Only (EN Voice)</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --panel: #0f172a;
+      --panel-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #facc15;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    button:hover, select:hover {
+      border-color: var(--accent);
+    }
+
+    button.active {
+      outline: 2px solid var(--warn);
+      border-color: var(--warn);
+    }
+
+    button.auto-on {
+      background: #15803d;
+      border-color: #4ade80;
+    }
+
+    button.voice-on {
+      background: #0369a1;
+      border-color: #38bdf8;
+    }
+
+    button.stop {
+      background: #7f1d1d;
+      border-color: #f87171;
+    }
+
+    button.kw-btn {
+      background: #312e81;
+      border-color: #818cf8;
+    }
+
+    button.guide-btn {
+      background: #0f766e;
+      border-color: #2dd4bf;
+    }
+
+    button.repeat-btn {
+      background: #7c2d12;
+      border-color: #fb923c;
+    }
+
+    .counter {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 36px;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+
+    .stage.guide-scroll {
+      align-items: flex-start;
+      overflow-y: auto;
+      -webkit-mask-image: none;
+      mask-image: none;
+      padding: 20px 24px 60px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 1180px;
+      text-align: center;
+      transform: translate3d(0, 64px, 0);
+      opacity: 0;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      will-change: transform, opacity;
+    }
+
+    .card.enter {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+
+    .card.exit {
+      transform: translate3d(0, -72px, 0);
+      opacity: 0;
+    }
+
+    .card.guide-mode {
+      text-align: left;
+      max-width: 1120px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--warn);
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 999px;
+      padding: 6px 14px;
+      margin-bottom: 20px;
+    }
+
+    .sentence-main {
+      margin: 0;
+      font-size: clamp(2.3rem, 5.2vw, 4.35rem);
+      line-height: 1.24;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .sentence-sub {
+      margin: 24px auto 0;
+      max-width: 980px;
+      font-size: clamp(1.35rem, 2.5vw, 2.1rem);
+      line-height: 1.42;
+      font-weight: 600;
+      color: var(--accent-2);
+    }
+
+    .sentence-sub.kw-tight {
+      margin: 8px auto 0;
+      font-size: clamp(1.6rem, 3vw, 2.6rem);
+      line-height: 1.2;
+      color: #fef08a;
+    }
+
+    .kw-example {
+      margin: 10px auto 0;
+      max-width: 980px;
+      font-size: clamp(1.05rem, 1.65vw, 1.38rem);
+      line-height: 1.35;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .card.guide-mode .guide-title {
+      font-size: clamp(1.3rem, 2vw, 1.75rem);
+      font-weight: 800;
+      color: var(--accent);
+      margin: 0 0 6px;
+    }
+
+    .card.guide-mode .guide-subtitle {
+      font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+      color: var(--accent-2);
+      margin: 0 0 12px;
+      font-weight: 700;
+    }
+
+    .card.guide-mode .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .card.guide-mode .guide-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .card.guide-mode .guide-box h3 {
+      margin: 0 0 6px;
+      color: var(--warn);
+      font-size: 1rem;
+    }
+
+    .card.guide-mode .guide-box p, .card.guide-mode .guide-box li {
+      margin: 5px 0;
+      font-size: 0.96rem;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .card.guide-mode .guide-box ul, .card.guide-mode .guide-box ol {
+      margin: 5px 0 0 18px;
+      padding: 0;
+    }
+
+    .card.guide-mode .guide-table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+    }
+
+    .card.guide-mode .guide-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      font-size: clamp(1.22rem, 1.9vw, 1.58rem);
+      line-height: 1.35;
+    }
+
+    .card.guide-mode .guide-table th, .card.guide-mode .guide-table td {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .card.guide-mode .guide-table th {
+      background: var(--panel-2);
+      color: var(--warn);
+      font-weight: 800;
+      font-size: clamp(1.15rem, 1.7vw, 1.42rem);
+    }
+
+    .card.guide-mode .guide-table tr.diff-row td {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+      font-weight: 800;
+    }
+
+    .card.guide-mode .guide-highlight {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .card.guide-mode .guide-speaking {
+      outline: 3px solid var(--warn);
+      background: rgba(250, 204, 21, 0.16) !important;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.16);
+      transform: scale(1.015);
+      transition: transform 0.25s ease, background 0.25s ease, outline-color 0.25s ease;
+    }
+
+    .card.guide-mode .guide-speaking p,
+    .card.guide-mode .guide-speaking li,
+    .card.guide-mode .guide-speaking td,
+    .card.guide-mode .guide-speaking th {
+      font-size: clamp(1.3rem, 2.2vw, 1.85rem) !important;
+      line-height: 1.4 !important;
+      color: #fef08a !important;
+      font-weight: 800 !important;
+    }
+
+    .card.guide-mode .guide-speaking h3 {
+      font-size: clamp(1.2rem, 1.8vw, 1.5rem) !important;
+      color: #fde047 !important;
+    }
+
+    .abbr-hl {
+      background: rgba(250, 204, 21, 0.24);
+      color: #fef08a;
+      border-bottom: 2px solid var(--warn);
+      border-radius: 6px;
+      padding: 0 6px;
+      cursor: help;
+    }
+
+    .hover-meaning-box {
+      position: fixed;
+      left: 50%;
+      bottom: 74px;
+      transform: translateX(-50%);
+      width: min(94vw, 1080px);
+      background: #0f172a;
+      color: #fef08a;
+      border: 3px solid var(--warn);
+      border-radius: 18px;
+      padding: 18px 26px;
+      font-size: clamp(1.25rem, 2.1vw, 1.9rem);
+      font-weight: 800;
+      line-height: 1.4;
+      text-align: center;
+      z-index: 4000;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.82);
+      pointer-events: none;
+    }
+
+    .hover-meaning-box .hm-en {
+      color: #fde047;
+      margin-bottom: 6px;
+    }
+
+    .hover-meaning-box .hm-es {
+      color: #86efac;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .bottombar {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.98rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    @media (max-width: 680px) {
+      .stage { padding: 20px 18px; }
+      button, select { padding: 9px 12px; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="group">
+        <select id="deckSelect" aria-label="Deck">
+          <option value="special">Especial (1–17)</option>
+          <option value="general">General (1–26)</option>
+          <option value="fluency">Fluidez (1–43)</option>
+        </select>
+        <button id="soloDeckBtn">Solo Deck Actual</button>
+        <button id="specialQaBtn">P y R Especial (1–17)</button>
+        <button id="randomRepeatBtn">Random Repetir: OFF</button>
+        <button id="autoBtn" class="auto-on">Auto: ON</button>
+        <button id="manualBtn">Manual</button>
+        <button id="oneByOneBtn">Una por una</button>
+      </div>
+
+      <div class="group">
+        <button id="prevBtn">Anterior</button>
+        <button id="nextBtn">Siguiente</button>
+        <button id="repeatVoiceBtn" class="repeat-btn">Repetir Voz</button>
+        <button id="langBtn">Idioma: ES</button>
+        <button id="voiceBtn" class="voice-on">Voz EN: ON</button>
+        <button id="kwBtn" class="kw-btn">Palabras Clave</button>
+        <button id="guideBtn" class="guide-btn">Ejemplos / Guía</button>
+        <button id="stopBtn" class="stop">Detener</button>
+      </div>
+
+      <div class="counter" id="counterLabel">1 / 1</div>
+    </header>
+
+    <main class="stage" id="stage">
+      <article class="card enter" id="card">
+        <div class="tag" id="tagLabel">SP1 · Answer 1/5</div>
+        <p class="sentence-main" id="mainSentence"></p>
+        <p class="sentence-sub" id="subSentence"></p>
+        <p class="kw-example hidden" id="kwExample"></p>
+        <div id="guideContainer" class="hidden"></div>
+      </article>
+    </main>
+
+    <div class="hover-meaning-box hidden" id="hoverMeaningBox">
+      <div class="hm-en" id="hoverMeaningEn"></div>
+      <div class="hm-es" id="hoverMeaningEs"></div>
+    </div>
+
+    <footer class="bottombar">
+      <div id="statusText" class="status-pill">Modo: Automático continuo (Min 6s) · No se detiene</div>
+      <div id="voiceInfo">Voice: EN-US</div>
+    </footer>
+  </div>
+
+  <script>
+    const GENERAL_QA_DATA = [
+      { cat: "Universal", qEn: "Tell me about yourself.", qEs: "Cuéntame sobre ti.", aEn: "Good morning, and thank you for the opportunity. I am a dedicated professional with experience in solving problems, operations, and compliance. I hold an MBA earned in Florida, and my Nursing degree as well. Currently, I audit federal safety rules in air cargo at Miami International Airport. Before that, I managed daily operations, budgeting, and staff. With my FEMA, Lean Six Sigma, OSHA 30, and public policy training, I bring to the County strong leadership, teamwork, discipline, and real results.", aEs: "Buenos días y gracias por la oportunidad. Soy un profesional con experiencia en resolución de problemas, operaciones y cumplimiento, con MBA y enfermería. Hoy verifico normas de seguridad en carga aérea en el Aeropuerto Internacional de Miami. Antes manejé operaciones, presupuestos y personal. Con FEMA, Lean Six Sigma, OSHA 30 y políticas públicas, aporto liderazgo, trabajo en equipo, disciplina y resultados reales." },
+      { cat: "Universal", qEn: "Why do you want to work for Miami-Dade County?", qEs: "¿Por qué quieres trabajar para el Condado?", aEn: "Public service gives real meaning to everyday operations—getting the right supplies, on time and on budget, directly supports families and workers across Miami-Dade.", aEs: "El servicio público le da sentido real a las operaciones diarias: conseguir los suministros correctos, a tiempo y dentro del presupuesto, apoya directamente a las familias y trabajadores de Miami-Dade." },
+      { cat: "STAR", qEn: "Problem solving under pressure.", qEs: "Resolver problemas bajo presión.", aEn: "During a busy shift at the airport, I detected a manifest error right before loading. I paused the shipment, checked the rules with my supervisor, fixed the paperwork, and still got the flight out on time.", aEs: "En un turno ocupado detecté un error en el manifiesto antes de cargar. Detuve el envío, revisé las normas con mi supervisor, corregí el papeleo y el vuelo salió a tiempo." },
+      { cat: "Finance", qEn: "Budgeting and cost control.", qEs: "Presupuesto y control de costos.", aEn: "I reviewed budgets in Excel weekly, verified every invoice before payment, and compared quotes to save money.", aEs: "Revisaba presupuestos en Excel cada semana, verificaba cada factura antes del pago y comparaba cotizaciones para ahorrar dinero." },
+      { cat: "Leadership", qEn: "Leadership and managing staff.", qEs: "Liderazgo y manejo de personal.", aEn: "I lead by example, keep things respectful, and set clear daily schedules so the team feels supported. When someone makes a mistake, I listen first and walk through the rule step by step.", aEs: "Lidero con el ejemplo, mantengo el respeto y fijo horarios diarios claros para que el equipo se sienta apoyado. Cuando alguien comete un error, primero escucho y repaso la norma paso a paso." },
+      { cat: "Experience", qEn: "What direct purchasing experience do you have?", qEs: "¿Qué experiencia directa en compras tienes?", aEn: "I have coordinated suppliers, compared quotes, checked incoming deliveries, and kept spending inside budget with clean documentation.", aEs: "He coordinado proveedores, comparado cotizaciones, verificado entregas y mantenido el gasto dentro del presupuesto con documentación limpia." },
+      { cat: "Process", qEn: "How do you handle a purchase request end to end?", qEs: "¿Cómo manejas una solicitud de compra?", aEn: "I start by checking the requisition, budget, and timing. Then I look for active contracts, collect three quotes if needed, issue the purchase order, and keep everything stored.", aEs: "Empiezo revisando la requisición, el presupuesto y el plazo. Luego busco contratos activos, pido tres cotizaciones si aplica, emito la orden de compra y guardo todo." },
+      { cat: "STAR", qEn: "Tell me about catching an invoice mistake.", qEs: "¿Cuándo detectaste un error en factura?", aEn: "Once, I checked a vendor invoice against the purchase order before paying and saw a wrong price. I stopped the payment right away and got a corrected bill.", aEs: "Una vez revisé la factura de un proveedor contra la orden de compra antes de pagar y vi un precio equivocado. Detuve el pago de inmediato y obtuve una factura corregida." },
+      { cat: "Policy", qEn: "How do you handle an urgent off-policy request?", qEs: "¿Cómo manejas una compra urgente fuera de norma?", aEn: "I stay calm, explain that we cannot skip policy, and help the team use the fastest lawful route, like an existing contract or emergency rule.", aEs: "Mantengo la calma, explico que no podemos omitir la norma y ayudo al equipo a usar la vía legal más rápida, como un contrato vigente o regla de emergencia." },
+      { cat: "Inventory", qEn: "What warehouse and inventory experience do you have?", qEs: "¿Qué experiencia en inventario y almacén tienes?", aEn: "Working around cargo and operations taught me to verify incoming items carefully, log counts digitally, and catch shortages early.", aEs: "Trabajar en carga y operaciones me enseñó a verificar entradas con cuidado, registrar conteos en forma digital y detectar faltantes a tiempo." },
+      { cat: "Ethics", qEn: "How do you keep quotes fair and transparent?", qEs: "¿Cómo mantienes cotizaciones justas?", aEn: "Every vendor gets the exact same specs and deadline. I never share competing bids, and I keep a clear audit trail for every decision.", aEs: "Cada proveedor recibe las mismas especificaciones y fecha límite. Nunca comparto ofertas rivales y mantengo trazabilidad clara de cada decisión." },
+      { cat: "STAR", qEn: "How do you juggle multiple deadlines?", qEs: "¿Cómo manejas varias fechas límite?", aEn: "I organize priorities in one tracker, check in daily with staff and vendors, and adjust early so nothing gets missed.", aEs: "Organizo prioridades en un registro, reviso a diario con personal y proveedores, y ajusto a tiempo para que nada se escape." },
+      { cat: "Vendors", qEn: "How do you handle an unresponsive vendor?", qEs: "¿Cómo manejas un proveedor lento?", aEn: "I call directly to understand the delay, confirm next steps in writing, and follow up firmly until delivery is back on track.", aEs: "Llamo directo para entender el retraso, confirmo los pasos por escrito y doy seguimiento firme hasta normalizar la entrega." },
+      { cat: "Analysis", qEn: "How do you verify a price is fair?", qEs: "¿Cómo verificas un precio justo?", aEn: "I compare three equal quotes, check prior purchase orders and contracts, and ask for better terms whenever a number looks off.", aEs: "Comparo tres cotizaciones iguales, reviso órdenes y contratos anteriores, y pido mejores condiciones cuando un número no cuadra." },
+      { cat: "Communication", qEn: "How do you guide staff unfamiliar with rules?", qEs: "¿Cómo guías a personal sin experiencia en normas?", aEn: "I explain what is missing in plain language, share clear specs, and set realistic timelines so people can comply without frustration.", aEs: "Explico qué falta en palabras sencillas, comparto especificaciones claras y fijamos plazos realistas para cumplir sin frustración." },
+      { cat: "Tools", qEn: "What digital tools keep you organized?", qEs: "¿Qué herramientas digitales usas?", aEn: "I use Excel for tracking and budgets, plus email and PDF logs, and I am ready to pick up INFORMS quickly.", aEs: "Uso Excel para seguimiento y presupuestos, además de registros en correo y PDF, y estoy listo para dominar INFORMS rápido." },
+      { cat: "Growth", qEn: "Where do you see yourself in five years?", qEs: "¿Dónde te ves en cinco años?", aEn: "I hope to master INFORMS at Kendall Warehouse, earn trust across departments, and grow toward a Senior Buyer role.", aEs: "Espero dominar INFORMS en Kendall Warehouse, ganar confianza entre departamentos y crecer hacia un puesto de Senior Buyer." },
+      { cat: "STAR", qEn: "Tell me about a process improvement you led.", qEs: "¿Qué mejora de proceso implementaste?", aEn: "I put all the intake steps into one simple checklist and tracker, which cut delays and made records much easier to verify.", aEs: "Reuní todos los pasos de entrada en una lista y registro simple, lo que redujo retrasos y facilitó verificar los registros." },
+      { cat: "Ethics", qEn: "What if a coworker asks to favor a friend?", qEs: "¿Qué haces si piden favorecer a un amigo?", aEn: "I say no right away. Favoritism breaks Conflict of Interest and Ethics standards, so I keep bids strictly fair and report it.", aEs: "Digo que no de inmediato. El favoritismo rompe las normas de Conflicto de Intereses y Ética, así que mantengo las ofertas justas y lo reporto." },
+      { cat: "Variant", qEn: "Summarize your background for this panel.", qEs: "Resume tu perfil para el panel.", aEn: "Good morning, and thank you for the opportunity. I am a bilingual professional with an MBA earned in Florida and a Nursing degree. Currently, I verify federal safety rules in air cargo operations at Miami International Airport. Before that, I managed daily operations, budgets, and staff. With my training in FEMA, OSHA 30, Lean Six Sigma, and public policy, I bring strong leadership, discipline, and practical results to the County.", aEs: "Buenos días y gracias por la oportunidad. Soy un profesional bilingüe con MBA obtenido en Florida y título de Enfermería. Actualmente verifico normas federales de seguridad en carga aérea en el Aeropuerto Internacional de Miami. Antes manejé operaciones, presupuestos y personal. Con FEMA, OSHA 30, Lean Six Sigma y políticas públicas, aporto liderazgo, disciplina y resultados prácticos al Condado." },
+      { cat: "Variant", qEn: "Why parks and recreation procurement?", qEs: "¿Por qué compras en parques y recreación?", aEn: "Parks touch everyday family life, so getting fair pricing, dependable vendors, and clean records directly helps the public.", aEs: "Los parques impactan la vida diaria de las familias, así que obtener precios justos, proveedores confiables y registros limpios ayuda directo al público." },
+      { cat: "Variant", qEn: "What if a shipment fails inspection before dispatch?", qEs: "¿Si un envío falla inspección antes de salir?", aEn: "I hold the shipment, double-check the exact rule, coordinate fixes with the team, and keep everyone safe and on schedule.", aEs: "Retengo el envío, verifico la norma exacta, coordino ajustes con el equipo y mantengo a todos seguros y a tiempo." },
+      { cat: "Variant", qEn: "How do you control monthly costs in busy shifts?", qEs: "¿Cómo controlas gastos en turnos altos?", aEn: "Weekly Excel check-ins, matching invoices to purchase orders, and negotiating terms before small mistakes become big problems.", aEs: "Revisiones semanales en Excel, cruce de facturas con órdenes de compra y negociación antes de que un detalle crezca." },
+      { cat: "Variant", qEn: "How do you coach a new hire after a form error?", qEs: "¿Cómo corriges a un novato en un formulario?", aEn: "I explain the mistake calmly, show why the rule matters, show how to fix it, and keep expectations clear.", aEs: "Explico el error con calma, muestro por qué importa la norma, indico cómo corregirla y mantengo expectativas claras." },
+      { cat: "Closing", qEn: "Any questions for our team?", qEs: "¿Tienes preguntas para el equipo?", aEn: "What are your busiest seasons here, and what supplies do you order the most?", aEs: "¿Cuáles son sus temporadas más ocupadas aquí y qué suministros piden más?" },
+      { cat: "Closing", qEn: "Do you have any questions about the schedule?", qEs: "¿Tienes preguntas sobre el horario?", aEn: "I am very excited about this position and ready to give 100%. The only detail is that I take my son to school at 8:00 AM. If we can adjust my schedule to 9:00 AM to 5:30 PM, I can accept right away.", aEs: "Estoy muy emocionado con este puesto y listo para dar el 100%. El único detalle es que llevo a mi hijo a la escuela a las 8:00 AM. Si podemos ajustar mi horario de 9:00 AM a 5:30 PM, puedo aceptar de inmediato." }
+    ];
+
+    const SPECIAL_QA_DATA = [
+      { cat: "Perfil", qEn: "Tell me about yourself and why you are interested in this Purchasing Specialist position.", qEs: "Cuéntame sobre ti y por qué te interesa este puesto de Especialista de Compras.", aEn: "Good morning, and thank you for the opportunity. I am a dedicated professional with experience in solving problems, operations, and compliance. I earned my MBA in the US and a nursing degree as well. Today, I audit federal safety rules in air cargo at Miami International Airport. Before that, I worked in daily operations, budgeting, and staff management. With my FEMA, Lean Six Sigma, OSHA 30, and public policy training, I bring to the County strong leadership, teamwork, discipline, and real results.", aEs: "Buenos días y gracias por la oportunidad. Soy un profesional dedicado con experiencia en resolución de problemas, operaciones y cumplimiento. Obtuve mi MBA en EE. UU. y también mi título de enfermería. Hoy verifico normas federales de seguridad en carga aérea en el Aeropuerto Internacional de Miami. Antes trabajé en operaciones diarias, presupuestos y manejo de personal. Con FEMA, Lean Six Sigma, OSHA 30 y políticas públicas, aporto al Condado liderazgo, trabajo en equipo, disciplina y resultados reales." },
+      { cat: "Compras", qEn: "Walk me through your experience with purchasing, vendor quotes, and invoices.", qEs: "Explícame tu experiencia con compras, cotizaciones de proveedores y facturas.", aEn: "I managed budgets, Purchase Orders, and invoices. I got at least three quotes for new purchases to ensure a fair price. Once, I detected a pricing discrepancy between a Purchase Order and a vendor invoice. I paused the payment to get the corrected paperwork. Then I updated our records so we paid the exact right amount and kept our files accurate.", aEs: "Manejé presupuestos, órdenes de compra y facturas. Pedí al menos tres cotizaciones para compras nuevas para asegurar un precio justo. Una vez detecté una diferencia de precios entre una orden de compra y una factura. Pausé el pago para obtener la documentación corregida. Luego actualicé los registros para pagar el monto exacto y mantener archivos precisos." },
+      { cat: "Cumplimiento", qEn: "Tell me about a time you had to follow strict rules under pressure or deal with missing paperwork.", qEs: "Cuéntame sobre una vez que tuviste que seguir normas estrictas bajo presión o lidiar con documentación faltante.", aEn: "Safety and compliance always come first. At AGI Air Cargo, a shipment arrived with missing safety papers. I stayed calm, held the cargo, and called the sender to get the correct documents before releasing it. As a result, we followed every rule and passed with zero audit errors.", aEs: "La seguridad y el cumplimiento siempre van primero. En AGI Air Cargo llegó un envío sin documentos de seguridad. Mantuve la calma, retuve la carga y llamé al remitente para obtener los documentos correctos antes de liberarla. Cumplimos todas las normas y pasamos con cero errores." },
+      { cat: "Política", qEn: "What if a park manager demands an urgent purchase today without quotes or proper paperwork?", qEs: "¿Qué haces si un gerente de parque exige una compra urgente hoy sin cotizaciones ni documentación adecuada?", aEn: "First, I listen carefully and check the real urgency. I explain that we cannot skip County policy. So I look for the fastest legal option, like an active County contract or three quick quotes. Then, I give the manager a clear timeline and a fast solution for the park.", aEs: "Primero escucho con atención y reviso la urgencia real. Explico que no podemos omitir la política del Condado. Así que busco la vía legal más rápida, como un contrato vigente o tres cotizaciones rápidas. Luego doy al gerente un plazo claro y una solución rápida para el parque." },
+      { cat: "Cierre", qEn: "Do you have any questions for us?", qEs: "¿Tienes alguna pregunta para nosotros?", aEn: "Yes, thank you. In the job posting, I saw the schedule is 7:00 AM to 3:30 PM. However, I drop off my son at school every morning. Is there any flexibility to work from 9:00 AM to 5:30 PM? I am very excited about this position and ready to give 100%.", aEs: "Sí, gracias. En la oferta vi el horario de 7:00 AM a 3:30 PM. Sin embargo, llevo a mi hijo a la escuela cada mañana. ¿Hay flexibilidad para trabajar de 9:00 AM a 5:30 PM? Estoy muy emocionado con este puesto y listo para dar el 100%." },
+      { cat: "Precios", qEn: "How do you verify that a vendor's price is fair and reasonable?", qEs: "¿Cómo verificas que el precio de un proveedor es justo y razonable?", aEn: "At May Roga LLC, I always compared three quotes before buying supplies. In this role, I will check active County contracts and past orders first. If there is no contract, I will request at least three competitive quotes to ensure the County gets the best price and quality.", aEs: "En May Roga LLC siempre comparaba tres cotizaciones antes de comprar suministros. En este puesto revisaré primero los contratos vigentes del Condado y órdenes anteriores. Si no hay contrato, pediré al menos tres cotizaciones competitivas para lograr el mejor precio y calidad." },
+      { cat: "Proveedores", qEn: "Tell me about a time you had to deal with a slow or difficult vendor.", qEs: "Cuéntame sobre una vez que tuviste que lidiar con un proveedor lento o difícil.", aEn: "At Ajacky's Cafe, a supplier was late with an important delivery. I stayed calm, called the vendor immediately, and sent an email to keep a written record. I set a firm deadline and took corrective action on their account. As a result, they delivered the next morning and we avoided running out of stock.", aEs: "En Ajacky's Cafe un proveedor se retrasó con una entrega importante. Mantuve la calma, llamé de inmediato y envié un correo para dejar constancia escrita. Fijé una fecha límite firme y apliqué acción correctiva. Entregaron a la mañana siguiente y evitamos quedarnos sin inventario." },
+      { cat: "Inventario", qEn: "What experience do you have with warehouse inventory and tracking supplies?", qEs: "¿Qué experiencia tienes con inventario de almacén y seguimiento de suministros?", aEn: "At DecoBike and now in air cargo at AGI, I worked directly with parts inventory and warehouse operations. I use digital tracking logs every day to check stock levels and incoming deliveries. As a result, we prevented delays and kept zero shortages.", aEs: "En DecoBike y ahora en carga aérea en AGI trabajé directo con inventario de piezas y almacén. Uso registros digitales cada día para verificar existencias y entregas. Evitamos retrasos y mantuvimos cero faltantes." },
+      { cat: "Priorización", qEn: "How do you manage multiple urgent purchase requests at the same time?", qEs: "¿Cómo manejas múltiples solicitudes de compra urgentes al mismo tiempo?", aEn: "At May Roga LLC, I managed budgets and multiple projects at once. I use an Excel tracker every morning to organize requests by deadlines and urgency. This prioritization keeps every order moving on time and prevents mistakes.", aEs: "En May Roga LLC manejé presupuestos y varios proyectos a la vez. Uso una hoja en Excel cada mañana para ordenar solicitudes por fecha límite y urgencia. Así cada orden avanza a tiempo y sin errores." },
+      { cat: "Ética", qEn: "What would you do if a coworker asked you to favor a friend's company for a quote?", qEs: "¿Qué harías si un compañero te pidiera favorecer a la empresa de un amigo para una cotización?", aEn: "I would say no immediately. Favoritism violates Miami-Dade County's Conflict of Interest and Ethics rules. Every vendor must go through fair competition, and I would report the request to my supervisor right away.", aEs: "Diría que no de inmediato. El favoritismo viola las normas de Conflicto de Intereses y Ética del Condado de Miami-Dade. Cada proveedor debe competir de forma justa y lo reportaría a mi supervisor de inmediato." },
+      { cat: "Fortaleza", qEn: "What is your greatest strength?", qEs: "¿Cuál es tu mayor fortaleza?", aEn: "My greatest strength is attention to detail and discipline. In my air cargo job and management roles, I always double-check documents before deadlines. As a result, I keep zero errors and deliver reliable work every day.", aEs: "Mi mayor fortaleza es la atención al detalle y la disciplina. En carga aérea y gerencia siempre reviso dos veces los documentos antes de la fecha límite. Mantengo cero errores y entrego trabajo confiable cada día." },
+      { cat: "Debilidad", qEn: "What is your greatest weakness?", qEs: "¿Cuál es tu mayor debilidad?", aEn: "In the past, I spent too much time double-checking small paperwork details myself. To improve, I started using clear Excel trackers to verify tasks once. Now I work faster and meet every deadline.", aEs: "Antes dedicaba demasiado tiempo a revisar yo mismo pequeños detalles de papeleo. Para mejorar, empecé a usar hojas en Excel claras para verificar una sola vez. Ahora trabajo más rápido y cumplo cada plazo." },
+      { cat: "Valor", qEn: "Why should we hire you over other candidates?", qEs: "¿Por qué deberíamos contratarte a ti sobre otros candidatos?", aEn: "You should hire me because I combine a US MBA, strict compliance experience, and hands-on operations work. I learn new systems fast, follow every rule, and bring real results from day one.", aEs: "Deben contratarme porque combino MBA en EE. UU., cumplimiento estricto y operaciones prácticas. Aprendo sistemas rápido, sigo cada norma y aporto resultados reales desde el primer día." },
+      { cat: "Estrés", qEn: "How do you handle stress or a heavy workload?", qEs: "¿Cómo manejas el estrés o una carga de trabajo pesada?", aEn: "When the workload is heavy, I stay calm and never rush. I prioritize tasks by deadline and solve them step by step. In air cargo, I work under strict federal deadlines every day, so pressure keeps me focused.", aEs: "Cuando la carga es pesada mantengo la calma y no me apresuro. Priorizo por fecha límite y resuelvo paso a paso. En carga aérea trabajo bajo plazos federales estrictos todos los días, así que la presión me mantiene enfocado." },
+      { cat: "Conflicto", qEn: "Tell me about a disagreement with a coworker or supervisor and how you solved it.", qEs: "Cuéntame sobre un desacuerdo con un compañero o supervisor y cómo lo resolviste.", aEn: "When there is a disagreement, I listen carefully with respect first. Once, a coworker and I had different ideas on how to organize daily tasks. We talked calmly, focused on our common goal to finish on time, and combined our best ideas to get the job done.", aEs: "Ante un desacuerdo, primero escucho con atención y respeto. Una vez un compañero y yo teníamos ideas distintas para organizar tareas diarias. Hablamos con calma, nos enfocamos en terminar a tiempo y unimos nuestras mejores ideas." },
+      { cat: "Salvavidas", qEn: "What if you don't know the answer to a technical question in the interview?", qEs: "¿Qué pasa si no sabes la respuesta a una pregunta técnica en la entrevista?", aEn: "To be honest, I have not used that exact tool yet, but I learn fast. With my MBA and daily experience with digital systems, I will master it quickly and follow County policy 100%.", aEs: "Para ser honesto, aún no he usado esa herramienta exacta, pero aprendo rápido. Con mi MBA y experiencia diaria en sistemas digitales, la dominariré rápido y cumpliré la política del Condado al 100%." },
+      { cat: "Conexión", qEn: "Your work history is in air cargo, food service, and small business—not government purchasing. How does your background prepare you for this role?", qEs: "Tu historial laboral es en carga aérea, servicio de alimentos y pequeña empresa. ¿Cómo te prepara para este puesto?", aEn: "Every job I had built the exact transferable skills needed here. At DecoBike, I learned parts inventory and quality checks. At May Roga LLC and Ajacky's Cafe, I managed budgets, vendor quotes, and cost control on invoices. Today at AGI Air Cargo, I enforce strict federal compliance every day. Combined with my US MBA, I bring real purchasing, auditing, and budget skills ready for day one.", aEs: "Cada empleo construyó las habilidades transferibles que se necesitan aquí. En DecoBike aprendí inventario y calidad. En May Roga LLC y Ajacky's Cafe manejé presupuestos, cotizaciones y control de costos. Hoy en AGI Air Cargo aplico cumplimiento federal estricto. Con mi MBA en EE. UU., llego listo desde el primer día." }
+    ];
+
+    const FLUENCY_QA_DATA = [
+      { cat: "Arrancar", aEn: "That is a very good question.", aEs: "Esa es una muy buena pregunta." },
+      { cat: "Arrancar", aEn: "I am glad you asked that.", aEs: "Me alegra que me pregunte eso." },
+      { cat: "Arrancar", aEn: "Let me share a real example from my work.", aEs: "Permítame compartir un ejemplo real de mi trabajo." },
+      { cat: "Arrancar", aEn: "In my experience, the best way is to stay organized.", aEs: "En mi experiencia, la mejor manera es mantenerse organizado." },
+      { cat: "Arrancar", aEn: "Based on my background in operations and management, I can add immediate value to this position.", aEs: "Basado en mi experiencia en operaciones y gerencia, puedo aportar valor inmediato a este puesto." },
+      { cat: "Actitud", aEn: "Accuracy is my top priority.", aEs: "La exactitud es mi máxima prioridad." },
+      { cat: "Actitud", aEn: "I take full responsibility for my work.", aEs: "Asumo total responsabilidad por mi trabajo." },
+      { cat: "Actitud", aEn: "I do not guess; I always verify the facts.", aEs: "No adivino; siempre verifico los datos." },
+      { cat: "Actitud", aEn: "I stay calm under pressure and focus on solutions.", aEs: "Mantengo la calma bajo presión y me enfoco en soluciones." },
+      { cat: "Actitud", aEn: "I treat every coworker and vendor with respect.", aEs: "Trato a cada compañero y proveedor con respeto." },
+      { cat: "Actitud", aEn: "I learn new systems fast and adapt easily.", aEs: "Aprendo sistemas nuevos rápido y me adapto con facilidad." },
+      { cat: "Resolución", aEn: "First, I listen carefully to understand the problem.", aEs: "Primero, escucho con atención para entender el problema." },
+      { cat: "Resolución", aEn: "Next, I check the paperwork and review all details.", aEs: "Luego, reviso los papeles y verifico todos los detalles." },
+      { cat: "Resolución", aEn: "I always keep a clear written record of everything.", aEs: "Siempre mantengo un registro escrito claro de todo." },
+      { cat: "Resolución", aEn: "I use Excel trackers to stay ahead of deadlines.", aEs: "Uso hojas de seguimiento en Excel para adelantarme a los plazos." },
+      { cat: "Resolución", aEn: "When I see an error, I fix it right away.", aEs: "Cuando veo un error, lo corrijo de inmediato." },
+      { cat: "Resolución", aEn: "If I am not sure about a rule, I ask before acting.", aEs: "Si no estoy seguro de una regla, pregunto antes de actuar." },
+      { cat: "Resolución", aEn: "Clear communication prevents most mistakes.", aEs: "La comunicación clara evita la mayoría de los errores." },
+      { cat: "Resultados", aEn: "As a result, we finished on time with zero errors.", aEs: "Como resultado, terminamos a tiempo y con cero errores." },
+      { cat: "Resultados", aEn: "That saved the company money and avoided delays.", aEs: "Eso ahorró dinero a la empresa y evitó retrasos." },
+      { cat: "Resultados", aEn: "We passed every inspection with 100% compliance.", aEs: "Pasamos cada inspección con 100% de cumplimiento." },
+      { cat: "Resultados", aEn: "The problem was solved, and the client was happy.", aEs: "El problema se resolvió y el cliente quedó satisfecho." },
+      { cat: "Resultados", aEn: "That experience taught me to always double-check.", aEs: "Esa experiencia me enseñó a verificar siempre dos veces." },
+      { cat: "Resultados", aEn: "I will bring that same discipline to this role.", aEs: "Traeré esa misma disciplina a este puesto." },
+      { cat: "Salvavidas", aEn: "Could you please repeat the question?", aEs: "¿Podría repetir la pregunta, por favor?" },
+      { cat: "Salvavidas", aEn: "Just to be sure I understand, could you give me a quick example?", aEs: "Solo para asegurarme de que entiendo, ¿podría darme un ejemplo rápido?" },
+      { cat: "Salvavidas", aEn: "To be honest, I have not used that exact software yet.", aEs: "Para ser honesto, aún no he usado ese programa exacto." },
+      { cat: "Salvavidas", aEn: "However, I use similar tools every day and learn fast.", aEs: "Sin embargo, uso herramientas similares todos los días y aprendo rápido." },
+      { cat: "Salvavidas", aEn: "That is a fair point. Let me explain how I handle it.", aEs: "Ese es un buen punto. Permítame explicarle cómo lo manejo." },
+      { cat: "Salvavidas", aEn: "Thank you for your time and consideration today.", aEs: "Gracias por su tiempo y consideración hoy." },
+      { cat: "Operaciones", aEn: "Safety and compliance always come first.", aEs: "La seguridad y el cumplimiento siempre van primero." },
+      { cat: "Operaciones", aEn: "I always compare quotes to protect the budget.", aEs: "Siempre comparo cotizaciones para proteger el presupuesto." },
+      { cat: "Operaciones", aEn: "I make sure physical inventory matches the system.", aEs: "Me aseguro de que el inventario físico coincida con el sistema." },
+      { cat: "Operaciones", aEn: "I verify purchase orders, receipts, and invoices before approval.", aEs: "Verifico las órdenes de compra, recibos y facturas antes de aprobar." },
+      { cat: "Operaciones", aEn: "I follow up with vendors to prevent late deliveries.", aEs: "Hago seguimiento a los proveedores para evitar entregas tardías." },
+      { cat: "Operaciones", aEn: "I prioritize urgent and critical orders first.", aEs: "Primero priorizo los pedidos urgentes y críticos." },
+      { cat: "Operaciones", aEn: "I always support my team to reach the goal together.", aEs: "Siempre apoyo a mi equipo para lograr el objetivo juntos." },
+      { cat: "Operaciones", aEn: "I check details early to avoid bigger problems later.", aEs: "Reviso los detalles temprano para evitar problemas mayores después." },
+      { cat: "Operaciones", aEn: "I always look for simple ways to improve efficiency.", aEs: "Siempre busco formas simples de mejorar la eficiencia." },
+      { cat: "Operaciones", aEn: "I am punctual, reliable, and ready to contribute from day one.", aEs: "Soy puntual, confiable y estoy listo para contribuir desde el primer día." },
+      { cat: "Operaciones", aEn: "In addition to that, I also keep track of every deadline.", aEs: "Además de eso, también llevo el control de cada fecha límite." },
+      { cat: "Operaciones", aEn: "My goal is to make everyone’s job easier and faster.", aEs: "Mi objetivo es hacer que el trabajo de todos sea más fácil y rápido." },
+      { cat: "Operaciones", aEn: "That is why I am very confident I can do this job well.", aEs: "Por eso estoy muy seguro de que puedo hacer bien este trabajo." }
+    ];
+
+    const KEYWORDS_BANK = [
+      { area: "Entrevista y Puesto", term: "Procurement Specialist", es: "Especialista en compras", fullEn: "Professional who manages purchasing requests, quotes, purchase orders, and compliance.", fullEs: "Profesional que gestiona solicitudes de compra, cotizaciones, órdenes de compra y cumplimiento." , exEn: "PO, 3 quotes, vendor compliance.", exEs: "OC, 3 cotizaciones, cumplimiento." },
+      { area: "Entrevista y Puesto", term: "Stakeholder alignment", es: "Alineación con áreas", fullEn: "Keeping parks, warehouse teams, and leaders aligned on goals and timelines.", fullEs: "Mantener a parques, almacén y gerencia alineados en metas y plazos." , exEn: "Parks, warehouse, and budget aligned.", exEs: "Parques, almacén y presupuesto alineados." },
+      { area: "Entrevista y Puesto", term: "Transferable skills", es: "Habilidades transferibles", fullEn: "Applying past cargo, compliance, and management abilities to a new role.", fullEs: "Aplicar experiencia previa de carga, cumplimiento y gestión a un nuevo puesto." , exEn: "Cargo checks applied to buying.", exEs: "Control de carga aplicado a compras." },
+      { area: "Entrevista y Puesto", term: "Corrective action", es: "Acción correctiva", fullEn: "Steps taken to fix a vendor or process error and stop it from repeating.", fullEs: "Medidas para corregir una falla de proveedor o proceso y evitar que se repita." , exEn: "Credit memo after a billing error.", exEs: "Nota de crédito tras error de cobro." },
+      { area: "Entrevista y Puesto", term: "Audit trail", es: "Trazabilidad documental", fullEn: "Clear written record of every quote, email, change, and approval.", fullEs: "Registro escrito claro de cada cotización, correo, cambio y aprobación." , exEn: "PO, receipt, invoice, and emails.", exEs: "OC, recibo, factura y correos." },
+      { area: "Entrevista y Puesto", term: "Conflict of Interest", es: "Conflicto de intereses", fullEn: "Situation where personal ties or favors could bias a buying decision.", fullEs: "Situación donde vínculos personales o favores podrían sesgar una compra." , exEn: "No buying from a relative's firm.", exEs: "Sin comprar a empresa de familiar." },
+      { area: "Entrevista y Puesto", term: "Fair competition", es: "Competencia justa", fullEn: "Giving every vendor the exact same specifications, rules, and deadline.", fullEs: "Dar a cada proveedor exactamente las mismas especificaciones, reglas y fecha límite." , exEn: "Same specs and deadline for all.", exEs: "Mismas bases y fecha para todos." },
+      { area: "Entrevista y Puesto", term: "Due diligence", es: "Debida diligencia", fullEn: "Careful verification of contracts, prices, and records before committing funds.", fullEs: "Verificación cuidadosa de contratos, precios y registros antes de comprometer fondos." , exEn: "Verify contract before issuing PO.", exEs: "Revisar contrato antes de emitir OC." },
+
+      { area: "Contabilidad y Presupuesto", term: "Purchase Orders", es: "Órdenes de compra", fullEn: "Official buyer documents authorizing goods or services before delivery.", fullEs: "Documentos oficiales del comprador que autorizan bienes o servicios antes de entregar." , exEn: "20 glove boxes at $15 = $300.", exEs: "20 cajas de guantes a $15 = $300." },
+      { area: "Contabilidad y Presupuesto", term: "Three-way match", es: "Cruce de orden, recibo y factura", fullEn: "Checking the purchase order, receiving log, and invoice match before paying.", fullEs: "Verificar que coincidan la orden de compra, el recibo de entrada y la factura antes de pagar." , exEn: "PO + receiving report + invoice.", exEs: "OC + recibo de entrada + factura." },
+      { area: "Contabilidad y Presupuesto", term: "Invoice reconciliation", es: "Conciliación de facturas", fullEn: "Comparing billed charges against agreements to catch errors or duplicates.", fullEs: "Comparar cargos facturados contra lo acordado para detectar errores o duplicados." , exEn: "Invoice matches PO and delivery.", exEs: "Factura iguala OC y entrega." },
+      { area: "Contabilidad y Presupuesto", term: "Pricing discrepancy", es: "Diferencia de precios", fullEn: "Mismatch between the quoted or ordered price and the invoiced amount.", fullEs: "Diferencia entre el precio cotizado u ordenado y el monto facturado." , exEn: "PO $15/box vs. invoice $18/box.", exEs: "OC $15/caja vs. factura $18/caja." },
+      { area: "Contabilidad y Presupuesto", term: "Budget check", es: "Verificación presupuestaria", fullEn: "Confirming available funds exist before approving a purchase.", fullEs: "Confirmar que existen fondos disponibles antes de aprobar una compra." , exEn: "Confirm funds before encumbrance.", exEs: "Confirmar fondos antes de reservar." },
+      { area: "Contabilidad y Presupuesto", term: "Cost avoidance", es: "Evitar sobrecostos", fullEn: "Preventing unnecessary extra charges through comparison and negotiation.", fullEs: "Prevenir cargos extra innecesarios mediante comparación y negociación." , exEn: "Active contract saves extra fees.", exEs: "Contrato activo evita cargos extra." },
+      { area: "Contabilidad y Presupuesto", term: "Competitive quotes", es: "Cotizaciones competitivas", fullEn: "Multiple equal vendor bids gathered to verify a fair market price.", fullEs: "Varias ofertas iguales de proveedores para verificar un precio justo de mercado." , exEn: "3 equal bids for one supply.", exEs: "3 ofertas iguales por un insumo." },
+      { area: "Contabilidad y Presupuesto", term: "Fiscal compliance", es: "Cumplimiento fiscal", fullEn: "Following accounting, tax, fund, and public spending regulations.", fullEs: "Cumplir normativas contables, fiscales, de fondos y de gasto público." , exEn: "County rules and audit-ready PDFs.", exEs: "Reglas del Condado y PDFs listos." },
+
+      { area: "Contador", term: "Expenses", es: "Gastos", fullEn: "Ongoing operating costs spent to run daily work.", fullEs: "Costos operativos continuos para sostener el trabajo diario." , exEn: "Fuel, gloves, and office supplies.", exEs: "Combustible, guantes y papelería." },
+      { area: "Contador", term: "Profit and Net Income", es: "Ganancias y utilidad neta", fullEn: "Money remaining after all costs, taxes, and losses are subtracted.", fullEs: "Dinero que queda tras restar todos los costos, impuestos y pérdidas." , exEn: "Revenue minus all costs and taxes.", exEs: "Ingresos menos costos e impuestos." },
+      { area: "Contador", term: "Investments", es: "Inversiones", fullEn: "Capital placed into assets or upgrades for future return.", fullEs: "Capital destinado a activos o mejoras con retorno esperado." , exEn: "Equipment bought for future value.", exEs: "Equipo comprado para valor futuro." },
+      { area: "Contador", term: "Losses", es: "Pérdidas", fullEn: "Negative financial result when expenses exceed revenue.", fullEs: "Resultado financiero negativo cuando los gastos superan los ingresos." , exEn: "Costs higher than incoming funds.", exEs: "Costos mayores que los ingresos." },
+      { area: "Contador", term: "Revenue", es: "Ingresos", fullEn: "Total incoming funds from sales or allocations before deductions.", fullEs: "Fondos totales recibidos por ventas o asignaciones antes de deducciones." , exEn: "Total sales or fund inflows.", exEs: "Total de ventas o fondos recibidos." },
+      { area: "Contador", term: "Gross Margin", es: "Margen bruto", fullEn: "Revenue minus direct cost of goods sold.", fullEs: "Ingresos menos el costo directo de los bienes vendidos." , exEn: "Sales minus direct item cost.", exEs: "Ventas menos costo directo." },
+      { area: "Contador", term: "Cash Flow", es: "Flujo de caja", fullEn: "Actual cash moving into and out of accounts over time.", fullEs: "Efectivo real que entra y sale de las cuentas en un período." , exEn: "Cash in minus cash out.", exEs: "Efectivo entrante menos saliente." },
+      { area: "Contador", term: "Assets and Liabilities", es: "Activos y pasivos", fullEn: "Controlled resources compared against debts and obligations.", fullEs: "Recursos controlados frente a deudas y obligaciones." , exEn: "Cash and stock vs. payables.", exEs: "Caja y stock vs. cuentas por pagar." },
+      { area: "Contador", term: "Equity", es: "Capital y patrimonio", fullEn: "Net ownership value equal to assets minus liabilities.", fullEs: "Valor neto del patrimonio igual a activos menos pasivos." , exEn: "Assets minus total liabilities.", exEs: "Activos menos pasivos totales." },
+      { area: "Contador", term: "Depreciation", es: "Depreciación", fullEn: "Accounting allocation of physical asset wear over its useful life.", fullEs: "Distribución contable del desgaste de un activo físico en su vida útil." , exEn: "Truck value spread over years.", exEs: "Valor de camión repartido en años." },
+      { area: "Contador", term: "Amortization", es: "Amortización", fullEn: "Gradual spread of intangible costs or debt payments over time.", fullEs: "Reparto gradual de costos intangibles o pagos de deuda en el tiempo." , exEn: "Software cost spread over time.", exEs: "Costo de software en el tiempo." },
+      { area: "Contador", term: "Accounts Payable", es: "Cuentas por pagar", fullEn: "Unpaid bills owed to suppliers for credit purchases.", fullEs: "Facturas pendientes de pago a proveedores por compras a crédito." , exEn: "Unpaid vendor invoices on hold.", exEs: "Facturas de proveedores pendientes." },
+      { area: "Contador", term: "Accounts Receivable", es: "Cuentas por cobrar", fullEn: "Money owed to the organization by clients or partners.", fullEs: "Dinero que clientes o entidades deben a la organización." , exEn: "Funds owed by partners or grants.", exEs: "Fondos por cobrar a socios o fondos." },
+      { area: "Contador", term: "Cost of Goods Sold", es: "Costo de ventas", fullEn: "Direct materials and labor tied to items sold.", fullEs: "Materiales y mano de obra directos ligados a lo vendido." , exEn: "Direct units bought to resell.", exEs: "Unidades directas para reventa." },
+      { area: "Contador", term: "Accrual", es: "Devengo y provisión", fullEn: "Recording income or expenses when earned or incurred, not just paid.", fullEs: "Registrar ingresos o gastos cuando ocurren, no solo al cobrar o pagar." , exEn: "Log expense when incurred.", exEs: "Registrar gasto al generarse." },
+      { area: "Contador", term: "Budget Variance", es: "Variación presupuestaria", fullEn: "Difference between planned budget and actual spending.", fullEs: "Diferencia entre el presupuesto planificado y el gasto real." , exEn: "$360 billed vs. $300 budgeted.", exEs: "$360 facturado vs. $300 presupuestado." },
+
+      { area: "Inventario y Almacén", term: "Requisition intake", es: "Recepción de requisiciones", fullEn: "Receiving, logging, and routing incoming purchase requests.", fullEs: "Recibir, registrar y canalizar solicitudes de compra entrantes." , exEn: "Park request logged for review.", exEs: "Pedido de parque registrado." },
+      { area: "Inventario y Almacén", term: "Stock replenishment", es: "Reposición de inventario", fullEn: "Restocking supplies before shelves or reserves run out.", fullEs: "Reponer suministros antes de que se agoten existencias." , exEn: "Reorder gloves at minimum level.", exEs: "Reponer guantes al mínimo." },
+      { area: "Inventario y Almacén", term: "Cycle counts", es: "Conteos cíclicos", fullEn: "Periodic partial inventory checks without halting operations.", fullEs: "Conteos parciales periódicos sin detener la operación." , exEn: "Count 25 bins every week.", exEs: "Contar 25 anaqueles cada semana." },
+      { area: "Inventario y Almacén", term: "Receiving verification", es: "Verificación de entrada", fullEn: "Confirming quantities, physical condition, and paperwork upon arrival.", fullEs: "Confirmar cantidades, estado físico y documentos al llegar." , exEn: "Check 20 boxes on arrival.", exEs: "Revisar 20 cajas al llegar." },
+      { area: "Inventario y Almacén", term: "Zero shortages", es: "Cero faltantes", fullEn: "Keeping critical supplies available with no stockouts.", fullEs: "Mantener insumos críticos disponibles sin faltantes." , exEn: "No stockouts during peak season.", exEs: "Sin faltantes en temporada alta." },
+      { area: "Inventario y Almacén", term: "Bill of Lading and Manifest", es: "Manifiesto y guía de carga", fullEn: "Shipping documents listing cargo items, origin, and destination.", fullEs: "Documentos de transporte que detallan carga, origen y destino." , exEn: "Carrier sheet listing cargo items.", exEs: "Hoja de carga con detalle de envío." },
+      { area: "Inventario y Almacén", term: "Chain of custody", es: "Cadena de custodia", fullEn: "Continuous documented tracking of who holds and transfers cargo.", fullEs: "Seguimiento continuo y documentado de quién custodia y entrega la carga." , exEn: "Signed handoff at dock door.", exEs: "Entrega firmada en el muelle." },
+      { area: "Inventario y Almacén", term: "Safety hold", es: "Retención por seguridad", fullEn: "Pausing shipments with missing safety papers or hazards before release.", fullEs: "Detener envíos con faltas de seguridad o documentos antes de liberarlos." , exEn: "Pause shipment with missing SDS.", exEs: "Pausar envío sin hoja de seguridad." },
+
+      { area: "Herramientas y Ciudad", term: "County Enterprise System", es: "Sistema empresarial del Condado", fullEn: "County financial and procurement system for budgets and purchase orders.", fullEs: "Sistema financiero y de compras del Condado para presupuestos y órdenes." , exEn: "INFORMS PO and fund check.", exEs: "OC y fondos en INFORMS." },
+      { area: "Herramientas y Ciudad", term: "Excel trackers", es: "Hojas de seguimiento en Excel", fullEn: "Spreadsheets monitoring quotes, deadlines, deliveries, and status.", fullEs: "Hojas de cálculo para controlar cotizaciones, plazos, entregas y estados." , exEn: "Sheet tracking POs, holds, PDFs.", exEs: "Hoja con OC, pausas y PDFs." },
+      { area: "Herramientas y Ciudad", term: "Active County contracts", es: "Contratos vigentes del Condado", fullEn: "Pre-approved agreements used for faster, compliant purchasing.", fullEs: "Acuerdos vigentes ya aprobados para comprar más rápido y en regla." , exEn: "Buy under existing award first.", exEs: "Comprar en contrato vigente primero." },
+      { area: "Herramientas y Ciudad", term: "Standard Operating Procedures", es: "Procedimientos operativos estándar", fullEn: "Written step-by-step instructions for consistent, compliant work.", fullEs: "Instrucciones escritas paso a paso para trabajar con orden y cumplimiento." , exEn: "Step-by-step receiving checklist.", exEs: "Guía paso a paso de recepción." },
+      { area: "Herramientas y Ciudad", term: "Vendor portals", es: "Portales de proveedores", fullEn: "Online systems for bids, supplier records, and procurement tracking.", fullEs: "Plataformas en línea para ofertas, registros y seguimiento de proveedores." , exEn: "Online bid and supplier records.", exEs: "Portal de ofertas y proveedores." },
+      { area: "Herramientas y Ciudad", term: "Portable Document Format audit logs", es: "Registros de revisión en PDF", fullEn: "Saved portable document logs kept for reviews and closeouts.", fullEs: "Registros guardados en formato portátil para revisiones y cierres." , exEn: "Saved PO, receipt, and invoice PDF.", exEs: "PDF con OC, recibo y factura." },
+      { area: "Herramientas y Ciudad", term: "Emergency Response Standards", es: "Normas de respuesta a emergencias", fullEn: "Federal emergency management and incident coordination standards.", fullEs: "Normas federales de gestión de emergencias y coordinación de incidentes." , exEn: "FEMA/NIMS storm supply rules.", exEs: "Reglas FEMA/NIMS para tormentas." },
+      { area: "Herramientas y Ciudad", term: "Parks Logistics and Kendall Warehouse", es: "Logística de parques y almacén Kendall", fullEn: "Municipal parks operations and supply warehouse hub in Miami-Dade.", fullEs: "Operación municipal de parques y centro de almacén en Miami-Dade." , exEn: "PROS stock hub in Miami-Dade.", exEs: "Centro de insumos PROS en Miami-Dade." }
+    ];
+
+    const GUIDE_MODULES = [
+      {
+        tag: "Guía 1/5 · Conocimientos Clave",
+        title: "¿Qué debe SABER un Purchasing Specialist?",
+        titleEn: "What Does a Purchasing Specialist Need to KNOW?",
+        subtitle: "Dominio completo del ciclo de compras, control presupuestario, ética y sistemas",
+        subtitleEn: "Full command of the procurement cycle, budget control, ethics, and systems",
+        htmlEs: `
+          <div class="guide-grid">
+            <div class="guide-box" data-speak-es="Ciclo completo de compras. Desde recibir una solicitud de compra hasta emitir la Orden de Compra y cerrar la factura.">
+              <h3>Ciclo completo de compras</h3>
+              <p>Desde recibir una solicitud de compra hasta emitir la Orden de Compra y cerrar la factura.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Reglas de competencia y cotizaciones. Obtener y comparar cotizaciones, por lo general tres cotizaciones, para asegurar el mejor precio y evitar favoritismos.">
+              <h3>Reglas de competencia y cotizaciones</h3>
+              <p>Obtener y comparar cotizaciones, por lo general tres cotizaciones, para asegurar el mejor precio y evitar favoritismos.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Verificación de tres vías. Uno: Orden de Compra. Dos: comprobante de recepción o entrega. Tres: factura del proveedor.">
+              <h3>Verificación de 3 vías</h3>
+              <ol>
+                <li>Orden de Compra.</li>
+                <li>Comprobante de recepción o entrega.</li>
+                <li>Factura del proveedor.</li>
+              </ol>
+            </div>
+            <div class="guide-box" data-speak-es="Control de presupuesto y fondos. Entender qué es una reserva de fondos, verificar disponibilidad en la cuenta y detectar cobros de más o de menos.">
+              <h3>Control de presupuesto y fondos</h3>
+              <p>Entender qué es una reserva de fondos, verificar disponibilidad en la cuenta y detectar cobros de más o de menos.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Ética y cumplimiento público. Políticas anticorrupción, rechazar regalos o tratos preferenciales de proveedores y mantener registros listos para revisión.">
+              <h3>Ética y cumplimiento público</h3>
+              <p>Políticas anticorrupción, rechazar regalos o tratos preferenciales de proveedores y mantener registros listos para revisión.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Herramientas y sistemas. Manejo de INFORMS, Excel para seguimiento, inventarios y gastos, portales de proveedores y archivo digital en PDF.">
+              <h3>Herramientas y sistemas</h3>
+              <p>Manejo de INFORMS, Excel para seguimiento, inventarios y gastos, portales de proveedores y archivo digital en PDF.</p>
+            </div>
+          </div>
+        `,
+        htmlEn: `
+          <div class="guide-grid">
+            <div class="guide-box" data-speak-en="Full procurement cycle. From receiving a requisition to issuing a Purchase Order and closing out the vendor invoice.">
+              <h3>Full Procurement Cycle</h3>
+              <p>From receiving a requisition to issuing a Purchase Order and closing out the vendor invoice.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Competition and quotes rules. Gather and compare quotes, typically the three-quote rule, to verify fair pricing and prevent favoritism.">
+              <h3>Competition &amp; Quotes Rules</h3>
+              <p>Gather and compare quotes, typically the three-quote rule, to verify fair pricing and prevent favoritism.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Three-way match. One: Purchase Order. Two: Receiving Report. Three: Vendor Invoice.">
+              <h3>Three-Way Match</h3>
+              <ol>
+                <li>Purchase Order.</li>
+                <li>Receiving Report.</li>
+                <li>Vendor Invoice.</li>
+              </ol>
+            </div>
+            <div class="guide-box" data-speak-en="Budget and fund controls. Understand encumbrances, verify account funds, and catch overcharges or undercharges.">
+              <h3>Budget &amp; Fund Controls</h3>
+              <p>Understand encumbrances, verify account funds, and catch overcharges or undercharges.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Ethics and public compliance. Anti-corruption policies, declining gifts or preferential treatment, and keeping records ready for review.">
+              <h3>Ethics &amp; Public Compliance</h3>
+              <p>Anti-corruption policies, declining gifts or preferential treatment, and keeping records ready for review.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Tools and systems. INFORMS, Excel trackers, vendor portals, and PDF filing.">
+              <h3>Tools &amp; Systems</h3>
+              <p>INFORMS, Excel trackers, vendor portals, and PDF filing.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "Guía 2/5 · Responsabilidades Diarias",
+        title: "¿Qué debe HACER cada día?",
+        titleEn: "What Does a Purchasing Specialist DO Every Day?",
+        subtitle: "Operación diaria en parques, almacén, contratos activos y emergencias",
+        subtitleEn: "Daily operations across parks, warehouse, active contracts, and emergencies",
+        htmlEs: `
+          <div class="guide-grid">
+            <div class="guide-box" data-speak-es="Procesar solicitudes y órdenes. Revisar qué necesita cada parque, Kendall Warehouse o proyecto, confirmar descripción y cantidades, y emitir la orden de compra.">
+              <h3>Procesar solicitudes y órdenes</h3>
+              <p>Revisar qué necesita cada parque, Kendall Warehouse o proyecto, confirmar descripción y cantidades, y emitir la orden de compra.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Detectar y corregir discrepancias. Si una factura llega con precio distinto o faltan artículos, detener el pago, pedir nota de crédito o corrección al proveedor y documentar todo.">
+              <h3>Detectar y corregir discrepancias</h3>
+              <p>Si una factura llega con precio distinto o faltan artículos, detener el pago, pedir nota de crédito o corrección al proveedor y documentar todo.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Gestionar contratos activos. Verificar si un producto o servicio ya está cubierto por un contrato vigente de Miami-Dade antes de comprar por fuera.">
+              <h3>Gestionar contratos activos</h3>
+              <p>Verificar si un producto o servicio ya está cubierto por un contrato vigente de Miami-Dade antes de comprar por fuera.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Coordinar con almacén y operaciones. Dar seguimiento a entregas urgentes y confirmar que la mercancía llegó en buen estado y bajo normas de seguridad.">
+              <h3>Coordinar con almacén y operaciones</h3>
+              <p>Dar seguimiento a entregas urgentes y confirmar que la mercancía llegó en buen estado y bajo normas de seguridad.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Mantener archivos limpios. Guardar cada cotización, correo de aprobación, orden, recibo y factura en orden cronológico y digital.">
+              <h3>Mantener archivos limpios</h3>
+              <p>Guardar cada cotización, correo de aprobación, orden, recibo y factura en orden cronológico y digital.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Apoyar en emergencias. Agilizar compras esenciales siguiendo procedimientos de emergencia alineados con protocolos federales de manejo de incidentes en temporada de huracanes.">
+              <h3>Apoyar en emergencias</h3>
+              <p>Agilizar compras esenciales siguiendo procedimientos de emergencia alineados con protocolos federales de manejo de incidentes en temporada de huracanes.</p>
+            </div>
+          </div>
+        `,
+        htmlEn: `
+          <div class="guide-grid">
+            <div class="guide-box" data-speak-en="Process requisitions and purchase orders. Review requests for parks, Kendall Warehouse, or projects, verify descriptions and quantities, and issue purchase orders.">
+              <h3>Process Requisitions &amp; POs</h3>
+              <p>Review requests for parks, Kendall Warehouse, or projects, verify descriptions and quantities, and issue purchase orders.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Catch and resolve discrepancies. If an invoice has a wrong price or missing items, place a payment hold, request a credit memo or corrected bill, and log everything.">
+              <h3>Catch &amp; Resolve Discrepancies</h3>
+              <p>If an invoice has a wrong price or missing items, place a payment hold, request a credit memo or corrected bill, and log everything.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Check active contracts. Verify whether an item or service is already covered under an active Miami-Dade contract before buying outside.">
+              <h3>Check Active Contracts</h3>
+              <p>Verify whether an item or service is already covered under an active Miami-Dade contract before buying outside.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Coordinate with warehouse. Track urgent deliveries and confirm goods arrived in good condition under safety standards.">
+              <h3>Coordinate with Warehouse</h3>
+              <p>Track urgent deliveries and confirm goods arrived in good condition under safety standards.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Keep clean digital files. File, save, and keep every quote, approval email, purchase order, receiving log, and invoice in chronological PDF folders.">
+              <h3>Keep Clean Digital Files</h3>
+              <p>File, save, and keep every quote, approval email, PO, receiving log, and invoice in chronological PDF folders.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Support emergency buying. Expedite essential supplies under emergency procedures aligned with federal hurricane incident protocols.">
+              <h3>Support Emergency Buying</h3>
+              <p>Expedite essential supplies under emergency procedures aligned with federal hurricane incident protocols.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "Guía 3/5 · Ejemplo Real con Tabla",
+        title: "Three-Way Match paso a paso (Discrepancia de precio)",
+        titleEn: "Three-Way Match Step by Step (Pricing Discrepancy)",
+        subtitle: "Cómo proteger los fondos del condado ante un cobro de más de $60.00",
+        subtitleEn: "How to protect county funds on a $60.00 overcharge",
+        htmlEs: `
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead>
+                <tr>
+                  <th>Documento</th>
+                  <th>Artículo</th>
+                  <th>Cantidad</th>
+                  <th>Precio Unitario</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-speak-es="Orden de Compra. Cajas de guantes de seguridad. 20 cajas. 15 dólares cada una. Total 300 dólares. Autorizado.">
+                  <td><strong>1. Orden de Compra</strong></td>
+                  <td>Cajas de guantes de seguridad</td>
+                  <td>20 cajas</td>
+                  <td>$15.00</td>
+                  <td>$300.00</td>
+                  <td>Autorizado</td>
+                </tr>
+                <tr data-speak-es="Recibo de Entrega. Cajas de guantes de seguridad. 20 cajas. Recibido conforme.">
+                  <td><strong>2. Recibo de Entrega</strong></td>
+                  <td>Cajas de guantes de seguridad</td>
+                  <td>20 cajas</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>Recibido OK</td>
+                </tr>
+                <tr class="diff-row" data-speak-es="Factura del Proveedor. Cajas de guantes de seguridad. 20 cajas. 18 dólares cada una. Total 360 dólares. Cobro de más: más 60 dólares.">
+                  <td><strong>3. Factura del Proveedor</strong></td>
+                  <td>Cajas de guantes de seguridad</td>
+                  <td>20 cajas</td>
+                  <td>$18.00</td>
+                  <td>$360.00</td>
+                  <td>Cobro de más: +$60.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="guide-highlight" data-speak-es="Diferencia detectada: cobro de más de 3 dólares por caja, equivalente a 60 dólares en total.">
+            <strong>Diferencia detectada:</strong> Cobro de más de <strong>$3.00 por caja</strong>, equivalente a <strong>$60.00 en total</strong>.
+          </div>
+          <div class="guide-grid">
+            <div class="guide-box" data-speak-es="Paso 1: Detener el pago. No apruebas la factura ni la pasas a pago. Si las cantidades coinciden pero el precio no, el cruce de tres vías falla.">
+              <h3>1. Detener el pago</h3>
+              <p>No apruebas la factura ni la pasas a pago. Si las cantidades coinciden pero el precio no, el cruce de tres vías falla.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Paso 2: Verificar el origen del error. Revisas la orden original y la cotización o contrato activo para confirmar que el precio acordado era 15 dólares.">
+              <h3>2. Verificar el origen del error</h3>
+              <p>Revisas la orden original y la cotización o contrato activo para confirmar que el precio acordado era $15.00 sin cambio autorizado.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Paso 3: Contactar al proveedor por escrito. Envías correo claro adjuntando orden y factura, señalando los 60 dólares de diferencia y pidiendo factura corregida o nota de crédito.">
+              <h3>3. Contactar al proveedor por escrito</h3>
+              <p>Envías correo claro adjuntando orden y factura, señalando los $60.00 de diferencia y pidiendo factura corregida o nota de crédito.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Paso 4: Registrar y guardar la evidencia. Anotas en tu seguimiento de Excel en pausa por diferencia de precio y guardas factura, orden, recibo y correos en PDF.">
+              <h3>4. Registrar y guardar la evidencia</h3>
+              <p>Anotas en tu hoja de Excel en pausa por diferencia de precio y guardas factura, orden, recibo y correos en PDF.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Paso 5: Cerrar y liberar el pago. Al recibir la factura corregida por 300 dólares o la nota de crédito de 60 dólares, repites el cruce de tres vías y liberas el pago.">
+              <h3>5. Cerrar y liberar el pago</h3>
+              <p>Al recibir la factura corregida por $300.00 o la nota de crédito de $60.00, repites el cruce de tres vías y liberas el pago.</p>
+            </div>
+          </div>
+        `,
+        htmlEn: `
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead>
+                <tr>
+                  <th>Document</th>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Unit Price</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-speak-en="Purchase Order. Safety glove boxes. 20 boxes. 15 dollars each. Total 300 dollars. Authorized.">
+                  <td><strong>1. Purchase Order</strong></td>
+                  <td>Safety glove boxes</td>
+                  <td>20 boxes</td>
+                  <td>$15.00</td>
+                  <td>$300.00</td>
+                  <td>Authorized</td>
+                </tr>
+                <tr data-speak-en="Receiving Report. Safety glove boxes. 20 boxes. Received OK.">
+                  <td><strong>2. Receiving Report</strong></td>
+                  <td>Safety glove boxes</td>
+                  <td>20 boxes</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>Received OK</td>
+                </tr>
+                <tr class="diff-row" data-speak-en="Vendor Invoice. Safety glove boxes. 20 boxes. 18 dollars each. Total 360 dollars. Overcharge: plus 60 dollars.">
+                  <td><strong>3. Vendor Invoice</strong></td>
+                  <td>Safety glove boxes</td>
+                  <td>20 boxes</td>
+                  <td>$18.00</td>
+                  <td>$360.00</td>
+                  <td>Overcharge: +$60.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="guide-highlight" data-speak-en="Detected variance: overcharge of 3 dollars per box, totaling 60 dollars.">
+            <strong>Detected Variance:</strong> Overcharge of <strong>$3.00 per box</strong>, totaling <strong>$60.00</strong>.
+          </div>
+          <div class="guide-grid">
+            <div class="guide-box" data-speak-en="Step 1: Place a payment hold. Do not approve or release payment. When quantities match but unit price fails, the three-way match fails.">
+              <h3>1. Place a Payment Hold</h3>
+              <p>Do not approve or release payment. When quantities match but unit price fails, the three-way match fails.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Step 2: Verify root cause. Check the original purchase order, quote, and active contract to confirm 15 dollars was the authorized rate.">
+              <h3>2. Verify Root Cause</h3>
+              <p>Check the original PO, quote, and active contract to confirm $15.00 was the authorized rate.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Step 3: Contact vendor in writing. Email the purchase order and invoice copies, flag the 60 dollar overcharge, and request a corrected invoice or credit memo.">
+              <h3>3. Contact Vendor in Writing</h3>
+              <p>Email the PO and invoice copies, flag the $60.00 overcharge, and request a corrected invoice or credit memo.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Step 4: Log and file evidence. Update Excel tracker to On Hold for pricing discrepancy and save purchase order, receiving log, invoice, and emails as PDF.">
+              <h3>4. Log &amp; File Evidence</h3>
+              <p>Update Excel tracker (On Hold — Pricing Discrepancy) and save PO, receiving log, invoice, and emails as PDF.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Step 5: Close and release payment. Once the 300 dollar corrected invoice or 60 dollar credit memo arrives, rerun the three-way match and release payment.">
+              <h3>5. Close &amp; Release Payment</h3>
+              <p>Once the $300.00 corrected invoice or $60.00 credit memo arrives, rerun the three-way match and release payment.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "Guía 4/5 · Almacén",
+        title: "Entrega incompleta o dañada",
+        titleEn: "Short or Damaged Shipment Procedure",
+        subtitle: "Procedimiento paso a paso para proteger inventario y presupuesto en Kendall Warehouse",
+        subtitleEn: "Step-by-step workflow to protect inventory and budget at Kendall Warehouse",
+        htmlEs: `
+          <div class="guide-grid">
+            <div class="guide-box" data-speak-es="1. Inspeccionar y anotar al recibir. No firmar recibido conforme si hay cajas abiertas, mojadas, golpeadas o faltantes. Anotar qué falta o está dañado antes de que se vaya el transportista y separar la mercancía dañada.">
+              <h3>1. Inspeccionar y anotar al recibir</h3>
+              <ul>
+                <li>No firmar recibido conforme si hay cajas abiertas, mojadas, golpeadas o faltantes.</li>
+                <li>Anotar qué falta o está dañado antes de que se vaya el transportista.</li>
+                <li>Separar la mercancía dañada en un área de retención.</li>
+              </ul>
+            </div>
+            <div class="guide-box" data-speak-es="2. Tomar evidencia visual y escrita. Tomar fotos claras de cajas, daños y etiquetas, y guardar el reporte con el conteo exacto.">
+              <h3>2. Tomar evidencia visual y escrita</h3>
+              <ul>
+                <li>Tomar fotos claras de cajas, daños y etiquetas.</li>
+                <li>Guardar el reporte con el conteo exacto.</li>
+              </ul>
+            </div>
+            <div class="guide-box" data-speak-es="3. Poner el pago en pausa. Como el recibo físico no coincide con la orden, el cruce de tres vías no pasa. Colocar en pausa en el sistema y en Excel.">
+              <h3>3. Poner el pago en pausa</h3>
+              <p>Como el recibo físico no coincide con la orden, el cruce de tres vías no pasa. Colocar en pausa en el sistema y en Excel.</p>
+            </div>
+            <div class="guide-box" data-speak-es="4. Notificar al proveedor por escrito. Correo formal en las primeras 24 horas adjuntando número de orden, recibo anotado y fotos. Pedir reemplazo sin costo o nota de crédito.">
+              <h3>4. Notificar al proveedor por escrito</h3>
+              <p>Correo formal en las primeras 24 horas adjuntando número de orden, recibo anotado y fotos. Pedir reemplazo sin costo o nota de crédito.</p>
+            </div>
+            <div class="guide-box" data-speak-es="5. Guardar la documentación. Reunir en una sola carpeta digital en PDF la orden, fotos, recibo firmado, correos y nota de crédito o guía del reenvío.">
+              <h3>5. Guardar la documentación</h3>
+              <p>Reunir en una sola carpeta digital en PDF la orden, fotos, recibo firmado, correos y nota de crédito o guía del reenvío.</p>
+            </div>
+            <div class="guide-box" data-speak-es="6. Cerrar el caso y liberar pago. Cuando llegue el reemplazo en buen estado o la nota de crédito, repetir el cruce de tres vías, aprobar pago y cerrar el seguimiento.">
+              <h3>6. Cerrar el caso y liberar pago</h3>
+              <p>Cuando llegue el reemplazo en buen estado o la nota de crédito, repetir el cruce de tres vías, aprobar pago y cerrar el seguimiento.</p>
+            </div>
+          </div>
+        `,
+        htmlEn: `
+          <div class="guide-grid">
+            <div class="guide-box" data-speak-en="1. Inspect and note on arrival. Do not sign clean receipt if cartons are open, wet, crushed, or short. Note exact shortages or damage before the driver leaves and move damaged stock to the hold area.">
+              <h3>1. Inspect &amp; Note on Arrival</h3>
+              <ul>
+                <li>Do not sign clean receipt if cartons are open, wet, crushed, or short.</li>
+                <li>Note exact shortages or damage before the driver leaves.</li>
+                <li>Move damaged stock to the hold area.</li>
+              </ul>
+            </div>
+            <div class="guide-box" data-speak-en="2. Capture photo and count proof. Take clear photos of cartons, damage, and shipping labels, and save the warehouse count report.">
+              <h3>2. Capture Photo &amp; Count Proof</h3>
+              <ul>
+                <li>Take clear photos of cartons, damage, and shipping labels.</li>
+                <li>Save the warehouse count report.</li>
+              </ul>
+            </div>
+            <div class="guide-box" data-speak-en="3. Place payment hold. Because physical receipt fails the three-way match, mark On Hold in the system and Excel tracker.">
+              <h3>3. Place Payment Hold</h3>
+              <p>Because physical receipt fails the three-way match, mark On Hold in the system and Excel tracker.</p>
+            </div>
+            <div class="guide-box" data-speak-en="4. Notify vendor within 24 hours. Send written notice with purchase order number, annotated receipt, and photos requesting a replacement or credit memo.">
+              <h3>4. Notify Vendor Within 24 Hours</h3>
+              <p>Send written notice with PO number, annotated receipt, and photos requesting a replacement or credit memo.</p>
+            </div>
+            <div class="guide-box" data-speak-en="5. File documentation. Keep purchase order, photos, signed receipt, emails, and credit memo or reshipment tracking in one PDF folder.">
+              <h3>5. File Documentation</h3>
+              <p>Keep PO, photos, signed receipt, emails, and credit memo or reshipment tracking in one PDF folder.</p>
+            </div>
+            <div class="guide-box" data-speak-en="6. Close and release payment. Once replacement goods or credit memo clear the three-way match, approve payment and close the tracker.">
+              <h3>6. Close &amp; Release Payment</h3>
+              <p>Once replacement goods or credit memo clear the three-way match, approve payment and close the tracker.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: "Guía 5/5 · Ética en Entrevista",
+        title: "¿Qué hacer si un proveedor ofrece un regalo o trato preferencial?",
+        titleEn: "What If a Vendor Offers a Gift or Preferential Treatment?",
+        subtitle: "Respuesta profesional lista para decir en voz alta",
+        subtitleEn: "Interview-ready ethics response",
+        htmlEs: `
+          <div class="guide-grid">
+            <div class="guide-box" data-speak-es="Rechazaría amablemente el regalo o el trato preferencial de inmediato y le recordaría al proveedor las normas éticas y de competencia del condado. Todos los proveedores deben seguir los mismos criterios, como tres cotizaciones y comparaciones documentadas. Luego registraría el contacto y lo reportaría a mi supervisor o al área de cumplimiento para mantener el expediente transparente.">
+              <h3>Respuesta directa</h3>
+              <p>Rechazaría amablemente el regalo o el trato preferencial de inmediato y le recordaría al proveedor las normas éticas y de competencia del condado. Todos los proveedores deben seguir los mismos criterios, como tres cotizaciones y comparaciones documentadas. Luego registraría el contacto y lo reportaría a mi supervisor o al área de cumplimiento para mantener el expediente transparente.</p>
+            </div>
+            <div class="guide-box" data-speak-es="Puntos clave. Rechazo inmediato y cordial. Igualdad de condiciones para todos los proveedores. Trazabilidad y escalamiento según el procedimiento.">
+              <h3>Puntos clave</h3>
+              <ul>
+                <li>Rechazo inmediato y cordial.</li>
+                <li>Igualdad de condiciones para todos los proveedores.</li>
+                <li>Trazabilidad y escalamiento según el procedimiento.</li>
+              </ul>
+            </div>
+            <div class="guide-box" data-speak-es="Si el regalo ya llegó por correo, no lo abriría ni lo usaría para beneficio personal; lo documentaría, avisaría a mi supervisor y seguiría el procedimiento de devolución o disposición del condado.">
+              <h3>Si el regalo ya llegó por correo</h3>
+              <p>No lo abriría ni lo usaría para beneficio personal; lo documentaría, avisaría a mi supervisor y seguiría el procedimiento de devolución o disposición del condado.</p>
+            </div>
+          </div>
+        `,
+        htmlEn: `
+          <div class="guide-grid">
+            <div class="guide-box" data-speak-en="I would politely decline the gift or preferential treatment right away and remind the vendor of county procurement ethics and competitive rules. Every vendor must follow the same standards, like three quotes and documented comparisons. Then I would log the interaction and report it to my supervisor or compliance officer so the record stays transparent.">
+              <h3>Direct Response</h3>
+              <p>I would politely decline the gift or preferential treatment right away and remind the vendor of county procurement ethics and competitive rules. Every vendor must follow the same standards, like three quotes and documented comparisons. Then I would log the interaction and report it to my supervisor or compliance officer so the record stays transparent.</p>
+            </div>
+            <div class="guide-box" data-speak-en="Key points. Immediate, polite refusal. Equal competition for every vendor. Documentation and escalation per policy.">
+              <h3>Key Points</h3>
+              <ul>
+                <li>Immediate, polite refusal.</li>
+                <li>Equal competition for every vendor.</li>
+                <li>Documentation and escalation per policy.</li>
+              </ul>
+            </div>
+            <div class="guide-box" data-speak-en="If an unsolicited item arrived by mail, I would not open or use it for personal gain; I would document it, notify my supervisor, and follow county return or disposal procedures.">
+              <h3>If an Item Arrives by Mail</h3>
+              <p>If an unsolicited item arrived by mail, I would not open or use it for personal gain; I would document it, notify my supervisor, and follow county return or disposal procedures.</p>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    const ACRONYM_MEANINGS = {
+      "MBA": { en: "Master of Business Administration", es: "Maestría en Administración de Empresas" },
+      "FEMA": { en: "Federal Emergency Management Agency", es: "Agencia Federal para el Manejo de Emergencias" },
+      "OSHA": { en: "Occupational Safety and Health Administration", es: "Administración de Seguridad y Salud Ocupacional" },
+      "STAR": { en: "Situation, Task, Action, Result", es: "Situación, Tarea, Acción, Resultado" },
+      "AGI": { en: "Alliance Ground International", es: "Operador de carga aérea en el aeropuerto" },
+      "LLC": { en: "Limited Liability Company", es: "Sociedad de Responsabilidad Limitada" },
+      "US": { en: "United States", es: "Estados Unidos" },
+      "PO": { en: "Purchase Order", es: "Orden de compra" },
+      "PDF": { en: "Portable Document Format", es: "Formato de documento portátil" },
+      "INFORMS": { en: "County Enterprise Financial and Purchasing System", es: "Sistema empresarial financiero y de compras del Condado" },
+      "NIMS": { en: "National Incident Management System", es: "Sistema Nacional de Manejo de Incidentes" },
+      "SOPs": { en: "Standard Operating Procedures", es: "Procedimientos operativos estándar" },
+      "PROS": { en: "Parks, Recreation and Open Spaces", es: "Parques, Recreación y Espacios Abiertos" },
+      "COGS": { en: "Cost of Goods Sold", es: "Costo de los bienes vendidos" }
+    };
+
+    function splitSentences(text) {
+      const parts = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g);
+      return parts ? parts.map(s => s.replace(/\s+/g, " ").trim()).filter(Boolean) : [text];
+    }
+
+    function cleanTextForSpeech(raw) {
+      let t = String(raw || "");
+      t = t.replace(/\(([^)]*)\)/g, " ");
+      t = t.replace(/[\/\\|•·]/g, " ");
+      t = t.replace(/\s+—\s+|\s+-\s+/g, ", ");
+      t = t.replace(/\.{2,}/g, " ");
+      t = t.replace(/\bPO\b/g, (m) => /purchase order/i.test(t) ? "" : "Purchase Order");
+      t = t.replace(/\bPDF\b/g, (m) => /portable document format/i.test(t) ? "" : "PDF");
+      t = t.replace(/\s+,/g, ",");
+      t = t.replace(/\s{2,}/g, " ").trim();
+      return t;
+    }
+
+    function buildDeck(deckKey) {
+      const source = deckKey === "general" ? GENERAL_QA_DATA : deckKey === "fluency" ? FLUENCY_QA_DATA : SPECIAL_QA_DATA;
+      const prefix = deckKey === "general" ? "Q" : deckKey === "fluency" ? "FL" : "SP";
+      const result = [];
+      source.forEach((entry, i) => {
+        const enList = splitSentences(entry.aEn);
+        const esList = splitSentences(entry.aEs);
+        enList.forEach((enSentence, sIdx) => {
+          result.push({
+            tag: `${prefix}${i + 1} · ${entry.cat} (${sIdx + 1}/${enList.length})`,
+            en: enSentence,
+            es: esList[sIdx] || entry.aEs
+          });
+        });
+      });
+      return result;
+    }
+
+    function buildSpecialQAOnly() {
+      const result = [];
+      SPECIAL_QA_DATA.forEach((entry, i) => {
+        result.push({
+          tag: `SP${i + 1} · ${entry.cat} · Question`,
+          en: entry.qEn,
+          es: entry.qEs
+        });
+        const enList = splitSentences(entry.aEn);
+        const esList = splitSentences(entry.aEs);
+        enList.forEach((enSentence, sIdx) => {
+          result.push({
+            tag: `SP${i + 1} · ${entry.cat} · Answer (${sIdx + 1}/${enList.length})`,
+            en: enSentence,
+            es: esList[sIdx] || entry.aEs
+          });
+        });
+      });
+      return result;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function wrapAcronyms(text) {
+      const keys = Object.keys(ACRONYM_MEANINGS).sort((a, b) => b.length - a.length);
+      const regex = new RegExp(`\\b(${keys.join("|")})\\b`, "g");
+      return escapeHtml(text).replace(regex, (match) => {
+        const info = ACRONYM_MEANINGS[match];
+        return `<span class="abbr-hl" tabindex="0" data-en="${escapeHtml(info.en)}" data-es="${escapeHtml(info.es)}">${match}</span>`;
+      });
+    }
+
+    let currentDeckKey = "special";
+    let items = buildDeck("special");
+    let randomQueue = [];
+    let randomPos = 0;
+    let idx = 0;
+    let lang = "en";
+    let mode = "auto";
+    let viewMode = "sentences"; // "sentences" | "keywords" | "guide"
+    let randomRepeat = false;
+    let voiceEnabled = true;
+    let stopped = false;
+    let runToken = 0;
+    let timerId = null;
+    let exitTimerId = null;
+    let keepAliveId = null;
+    let enVoices = [];
+    let wakeLock = null;
+
+    const els = {
+      deckSelect: document.getElementById("deckSelect"),
+      soloDeckBtn: document.getElementById("soloDeckBtn"),
+      specialQaBtn: document.getElementById("specialQaBtn"),
+      randomRepeatBtn: document.getElementById("randomRepeatBtn"),
+      autoBtn: document.getElementById("autoBtn"),
+      manualBtn: document.getElementById("manualBtn"),
+      oneByOneBtn: document.getElementById("oneByOneBtn"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      repeatVoiceBtn: document.getElementById("repeatVoiceBtn"),
+      langBtn: document.getElementById("langBtn"),
+      voiceBtn: document.getElementById("voiceBtn"),
+      kwBtn: document.getElementById("kwBtn"),
+      guideBtn: document.getElementById("guideBtn"),
+      stopBtn: document.getElementById("stopBtn"),
+      counterLabel: document.getElementById("counterLabel"),
+      stage: document.getElementById("stage"),
+      card: document.getElementById("card"),
+      tagLabel: document.getElementById("tagLabel"),
+      mainSentence: document.getElementById("mainSentence"),
+      subSentence: document.getElementById("subSentence"),
+      kwExample: document.getElementById("kwExample"),
+      guideContainer: document.getElementById("guideContainer"),
+      hoverMeaningBox: document.getElementById("hoverMeaningBox"),
+      hoverMeaningEn: document.getElementById("hoverMeaningEn"),
+      hoverMeaningEs: document.getElementById("hoverMeaningEs"),
+      statusText: document.getElementById("statusText"),
+      voiceInfo: document.getElementById("voiceInfo")
+    };
+
+    function activeList() {
+      if (viewMode === "keywords") return KEYWORDS_BANK;
+      if (viewMode === "guide") return GUIDE_MODULES;
+      return items;
+    }
+
+    function shuffleQueue(len, excludeFirst) {
+      const arr = Array.from({ length: len }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      if (excludeFirst !== undefined && arr.length > 1 && arr[0] === excludeFirst) {
+        const swapIdx = 1 + Math.floor(Math.random() * (arr.length - 1));
+        [arr[0], arr[swapIdx]] = [arr[swapIdx], arr[0]];
+      }
+      randomQueue = arr;
+      randomPos = 0;
+    }
+
+    function nextRandomIndex() {
+      const list = activeList();
+      if (!randomQueue.length || randomPos >= randomQueue.length) {
+        const last = randomQueue.length ? randomQueue[randomQueue.length - 1] : idx;
+        shuffleQueue(list.length, last);
+      }
+      return randomQueue[randomPos++];
+    }
+
+    function loadEnglishVoices() {
+      const voices = speechSynthesis.getVoices() || [];
+      const us = voices.filter(v => /en[-_]US/i.test(v.lang));
+      enVoices = us.length ? us : voices.filter(v => /^en/i.test(v.lang));
+      const preferred = enVoices.find(v => /guy|christopher|aria|jenny|natural|google us english/i.test(v.name)) || enVoices[0];
+      els.voiceInfo.textContent = preferred ? `Voice: ${preferred.name}` : "Voice: EN-US";
+    }
+
+    function pickEnVoice(i) {
+      if (!enVoices.length) return null;
+      return enVoices[i % enVoices.length];
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch (_) {}
+    }
+
+    function clearTimers() {
+      clearTimeout(timerId);
+      clearTimeout(exitTimerId);
+      clearInterval(keepAliveId);
+    }
+
+    function showHoverMeaning(enText, esText) {
+      els.hoverMeaningEn.textContent = `EN: ${enText}`;
+      els.hoverMeaningEs.textContent = `ES: ${esText}`;
+      els.hoverMeaningBox.classList.remove("hidden");
+    }
+
+    function hideHoverMeaning() {
+      els.hoverMeaningBox.classList.add("hidden");
+    }
+
+    function renderCard() {
+      const list = activeList();
+      if (idx >= list.length) idx = 0;
+      const item = list[idx];
+
+      els.counterLabel.textContent = `${idx + 1} / ${list.length}`;
+      els.subSentence.classList.remove("kw-tight");
+      els.stage.classList.toggle("guide-scroll", viewMode === "guide");
+      els.card.classList.toggle("guide-mode", viewMode === "guide");
+
+      if (viewMode === "guide") {
+        els.tagLabel.textContent = item.tag;
+        els.mainSentence.classList.add("hidden");
+        els.subSentence.classList.add("hidden");
+        els.kwExample.classList.add("hidden");
+        els.guideContainer.classList.remove("hidden");
+        const gTitle = lang === "es" ? item.title : (item.titleEn || item.title);
+        const gSub = lang === "es" ? item.subtitle : (item.subtitleEn || item.subtitle);
+        const gHtml = lang === "es" ? item.htmlEs : item.htmlEn;
+        els.guideContainer.innerHTML = `<h2 class="guide-title">${gTitle}</h2><p class="guide-subtitle">${gSub}</p>${gHtml}`;
+      } else {
+        els.mainSentence.classList.remove("hidden");
+        els.guideContainer.classList.add("hidden");
+        els.guideContainer.innerHTML = "";
+
+        if (viewMode === "keywords") {
+          els.tagLabel.textContent = `KW ${idx + 1}/${list.length} · ${item.area}`;
+          els.mainSentence.innerHTML = `<span class="abbr-hl" tabindex="0" data-en="${escapeHtml(item.fullEn)}" data-es="${escapeHtml(item.fullEs)}">${escapeHtml(item.term)}</span>`;
+          els.subSentence.classList.add("kw-tight");
+          if (lang === "es") {
+            els.subSentence.textContent = item.es;
+            els.subSentence.classList.remove("hidden");
+            els.kwExample.textContent = item.exEs || "";
+          } else {
+            els.subSentence.textContent = "";
+            els.subSentence.classList.add("hidden");
+            els.kwExample.textContent = item.exEn || "";
+          }
+          els.kwExample.classList.toggle("hidden", !els.kwExample.textContent);
+        } else {
+          els.kwExample.textContent = "";
+          els.kwExample.classList.add("hidden");
+          els.tagLabel.textContent = item.tag;
+          els.mainSentence.innerHTML = wrapAcronyms(item.en);
+          if (lang === "es") {
+            els.subSentence.innerHTML = wrapAcronyms(item.es);
+            els.subSentence.classList.remove("hidden");
+          } else {
+            els.subSentence.textContent = "";
+            els.subSentence.classList.add("hidden");
+          }
+        }
+      }
+
+      els.langBtn.textContent = lang === "es" ? "Idioma: ES" : "Idioma: EN";
+      els.voiceBtn.textContent = voiceEnabled ? "Voz EN: ON" : "Voz EN: OFF";
+      els.voiceBtn.classList.toggle("voice-on", voiceEnabled);
+      els.autoBtn.classList.toggle("auto-on", mode === "auto" && !stopped);
+      els.manualBtn.classList.toggle("active", mode === "manual");
+      els.oneByOneBtn.classList.toggle("active", mode === "one");
+      els.randomRepeatBtn.classList.toggle("active", randomRepeat);
+      els.randomRepeatBtn.textContent = randomRepeat ? "Random Repetir: ON" : "Random Repetir: OFF";
+      els.specialQaBtn.classList.toggle("active", viewMode === "sentences" && currentDeckKey === "special_qa");
+      els.soloDeckBtn.classList.toggle("active", viewMode === "sentences" && currentDeckKey !== "special_qa");
+      els.kwBtn.classList.toggle("active", viewMode === "keywords");
+      els.guideBtn.classList.toggle("active", viewMode === "guide");
+    }
+
+    function animateTo(newIdx, callback) {
+      clearTimers();
+      const list = activeList();
+      els.card.classList.remove("enter");
+      els.card.classList.add("exit");
+      exitTimerId = setTimeout(() => {
+        idx = (newIdx + list.length) % list.length;
+        renderCard();
+        els.stage.scrollTop = 0;
+        els.card.classList.remove("exit");
+        void els.card.offsetWidth;
+        requestAnimationFrame(() => {
+          els.card.classList.add("enter");
+        });
+        if (callback) callback();
+      }, 260);
+    }
+
+    function speakCurrent(token, onDone) {
+      speechSynthesis.cancel();
+      clearInterval(keepAliveId);
+
+      const list = activeList();
+      const item = list[idx];
+      const startTime = Date.now();
+      const minHoldMs = viewMode === "keywords" ? 4000 : 6000;
+
+      const clearGuideHighlight = () => {
+        els.guideContainer.querySelectorAll(".guide-speaking").forEach(el => el.classList.remove("guide-speaking"));
+      };
+
+      const scheduleDone = () => {
+        clearInterval(keepAliveId);
+        clearGuideHighlight();
+        const elapsed = Date.now() - startTime;
+        const waitMs = Math.max(0, minHoldMs - elapsed);
+        timerId = setTimeout(() => {
+          if (token === runToken && !stopped && onDone) onDone();
+        }, waitMs);
+      };
+
+      if (viewMode === "guide") {
+        const attr = lang === "es" ? "data-speak-es" : "data-speak-en";
+        const targets = Array.from(els.guideContainer.querySelectorAll(`[${attr}]`));
+        const segments = targets.map(el => ({
+          el,
+          text: cleanTextForSpeech(el.getAttribute(attr) || "")
+        })).filter(s => s.text);
+
+        if (!voiceEnabled || stopped || !segments.length) {
+          timerId = setTimeout(() => {
+            if (token === runToken && !stopped && onDone) onDone();
+          }, minHoldMs);
+          return;
+        }
+
+        let sIdx = 0;
+        let done = false;
+        const finishGuide = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timerId);
+          scheduleDone();
+        };
+
+        const speakNextSegment = () => {
+          clearGuideHighlight();
+          if (done || token !== runToken || stopped || !voiceEnabled) {
+            finishGuide();
+            return;
+          }
+          if (sIdx >= segments.length) {
+            finishGuide();
+            return;
+          }
+          const seg = segments[sIdx++];
+          seg.el.classList.add("guide-speaking");
+          seg.el.scrollIntoView({ behavior: "smooth", block: "center" });
+
+          const utter = new SpeechSynthesisUtterance(seg.text);
+          utter.lang = lang === "es" ? "es-US" : "en-US";
+          utter.rate = 0.88;
+          utter.pitch = 0.98;
+          if (lang === "en") {
+            const v = pickEnVoice(idx + sIdx);
+            if (v) utter.voice = v;
+          }
+
+          let segDone = false;
+          const nextSegOnce = () => {
+            if (segDone) return;
+            segDone = true;
+            clearTimeout(timerId);
+            speakNextSegment();
+          };
+
+          const fallbackMs = Math.max(4200, seg.text.length * 130) + 2500;
+          timerId = setTimeout(nextSegOnce, fallbackMs);
+          utter.onend = nextSegOnce;
+          utter.onerror = nextSegOnce;
+          speechSynthesis.speak(utter);
+        };
+
+        keepAliveId = setInterval(() => {
+          if (!done && speechSynthesis.paused) {
+            speechSynthesis.resume();
+          }
+        }, 2000);
+
+        speakNextSegment();
+        return;
+      }
+
+      const rawEx = viewMode === "keywords" ? (lang === "es" ? (item.exEs || "") : (item.exEn || "")) : "";
+      const rawText = viewMode === "keywords"
+        ? (rawEx ? `${item.term}. ${rawEx}` : item.term)
+        : item.en;
+      const speechLang = viewMode === "keywords" ? (lang === "es" ? "es-US" : "en-US") : "en-US";
+      const textToSpeak = cleanTextForSpeech(rawText)
+        .replace(/[$+=<>]/g, " ")
+        .replace(/[.,;:!?'"()\[\]{}]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (!voiceEnabled || stopped) {
+        timerId = setTimeout(() => {
+          if (token === runToken && !stopped && onDone) onDone();
+        }, minHoldMs);
+        return;
+      }
+
+      const chunks = textToSpeak.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [textToSpeak];
+      let cIdx = 0;
+      let done = false;
+
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timerId);
+        scheduleDone();
+      };
+
+      const speakNextChunk = () => {
+        if (done || token !== runToken || stopped || !voiceEnabled) {
+          finish();
+          return;
+        }
+        if (cIdx >= chunks.length) {
+          finish();
+          return;
+        }
+        const chunk = chunks[cIdx++].trim();
+        if (!chunk) {
+          speakNextChunk();
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(chunk);
+        utter.lang = speechLang;
+        utter.rate = viewMode === "keywords" ? 0.84 : 0.88;
+        utter.pitch = 0.98;
+        if (speechLang === "en-US") {
+          const v = pickEnVoice(idx + cIdx);
+          if (v) utter.voice = v;
+        }
+
+        let chunkDone = false;
+        const nextOnce = () => {
+          if (chunkDone) return;
+          chunkDone = true;
+          clearTimeout(timerId);
+          speakNextChunk();
+        };
+
+        const chunkFallbackMs = Math.max(3800, chunk.length * 140) + 2500;
+        timerId = setTimeout(nextOnce, chunkFallbackMs);
+        utter.onend = nextOnce;
+        utter.onerror = nextOnce;
+        speechSynthesis.speak(utter);
+      };
+
+      keepAliveId = setInterval(() => {
+        if (!done && speechSynthesis.paused) {
+          speechSynthesis.resume();
+        }
+      }, 2000);
+
+      speakNextChunk();
+    }
+
+    function playStep(advanceAfter) {
+      stopped = false;
+      const token = ++runToken;
+      renderCard();
+      requestWakeLock();
+
+      if (mode === "auto") {
+        if (viewMode === "keywords") {
+          els.statusText.textContent = randomRepeat ? "Palabras Clave (Min 4s) · Auto Random" : "Palabras Clave (Min 4s) · Auto continuo";
+        } else if (viewMode === "guide") {
+          els.statusText.textContent = "Ejemplos / Guía · Auto continuo";
+        } else {
+          els.statusText.textContent = randomRepeat ? "Modo: Automático continuo (Min 6s) · Random repetitivo" : "Modo: Automático continuo (Min 6s) · No se detiene";
+        }
+        speakCurrent(token, () => {
+          if (token !== runToken || stopped || mode !== "auto") return;
+          const list = activeList();
+          const targetIdx = randomRepeat ? nextRandomIndex() : (idx + 1) % list.length;
+          animateTo(targetIdx, () => playStep(true));
+        });
+      } else if (mode === "one") {
+        els.statusText.textContent = "Modo: Una por una (Lee y espera)";
+        speakCurrent(token, null);
+      } else {
+        els.statusText.textContent = "Modo: Manual (Avanza con Siguiente / Anterior)";
+        if (advanceAfter && voiceEnabled) speakCurrent(token, null);
+      }
+    }
+
+    function activateDeck(deckKey) {
+      viewMode = "sentences";
+      currentDeckKey = deckKey;
+      items = buildDeck(deckKey);
+      shuffleQueue(items.length);
+      idx = randomRepeat ? nextRandomIndex() : 0;
+      renderCard();
+      if (mode === "auto" && !stopped) playStep(true);
+      else if (mode === "one" && !stopped) playStep(false);
+    }
+
+    els.deckSelect.addEventListener("change", () => {
+      activateDeck(els.deckSelect.value);
+    });
+
+    els.soloDeckBtn.addEventListener("click", () => {
+      activateDeck(els.deckSelect.value);
+    });
+
+    els.specialQaBtn.addEventListener("click", () => {
+      viewMode = "sentences";
+      currentDeckKey = "special_qa";
+      items = buildSpecialQAOnly();
+      shuffleQueue(items.length);
+      idx = randomRepeat ? nextRandomIndex() : 0;
+      renderCard();
+      if (mode === "auto" && !stopped) playStep(true);
+      else if (mode === "one" && !stopped) playStep(false);
+    });
+
+    els.kwBtn.addEventListener("click", () => {
+      viewMode = viewMode === "keywords" ? "sentences" : "keywords";
+      idx = 0;
+      shuffleQueue(activeList().length);
+      renderCard();
+      if (!stopped) {
+        if (mode === "auto") playStep(true);
+        else if (mode === "one") playStep(false);
+        else if (voiceEnabled) speakCurrent(++runToken, null);
+      }
+    });
+
+    els.guideBtn.addEventListener("click", () => {
+      viewMode = viewMode === "guide" ? "sentences" : "guide";
+      idx = 0;
+      shuffleQueue(activeList().length);
+      renderCard();
+      els.stage.scrollTop = 0;
+      if (!stopped) {
+        if (mode === "auto") playStep(true);
+        else if (mode === "one") playStep(false);
+        else if (voiceEnabled) speakCurrent(++runToken, null);
+      }
+    });
+
+    els.repeatVoiceBtn.addEventListener("click", () => {
+      stopped = false;
+      const token = ++runToken;
+      if (!voiceEnabled) {
+        voiceEnabled = true;
+        renderCard();
+      }
+      if (mode === "auto") {
+        speakCurrent(token, () => {
+          if (token !== runToken || stopped || mode !== "auto") return;
+          const list = activeList();
+          const targetIdx = randomRepeat ? nextRandomIndex() : (idx + 1) % list.length;
+          animateTo(targetIdx, () => playStep(true));
+        });
+      } else {
+        speakCurrent(token, null);
+      }
+    });
+
+    els.randomRepeatBtn.addEventListener("click", () => {
+      randomRepeat = !randomRepeat;
+      if (randomRepeat) {
+        shuffleQueue(activeList().length, idx);
+      }
+      renderCard();
+      if (mode === "auto" && !stopped) playStep(true);
+    });
+
+    els.autoBtn.addEventListener("click", () => {
+      mode = "auto";
+      playStep(true);
+    });
+
+    els.manualBtn.addEventListener("click", () => {
+      mode = "manual";
+      runToken++;
+      clearTimers();
+      speechSynthesis.cancel();
+      stopped = false;
+      renderCard();
+      els.statusText.textContent = "Modo: Manual (Avanza con Siguiente / Anterior)";
+    });
+
+    els.oneByOneBtn.addEventListener("click", () => {
+      mode = "one";
+      playStep(false);
+    });
+
+    els.nextBtn.addEventListener("click", () => {
+      stopped = false;
+      const list = activeList();
+      const targetIdx = randomRepeat ? nextRandomIndex() : (idx + 1) % list.length;
+      animateTo(targetIdx, () => {
+        if (mode === "auto") playStep(true);
+        else if (mode === "one") playStep(false);
+        else if (voiceEnabled) speakCurrent(++runToken, null);
+      });
+    });
+
+    els.prevBtn.addEventListener("click", () => {
+      stopped = false;
+      const list = activeList();
+      animateTo(idx - 1, () => {
+        if (mode === "auto") playStep(true);
+        else if (mode === "one") playStep(false);
+        else if (voiceEnabled) speakCurrent(++runToken, null);
+      });
+    });
+
+    els.langBtn.addEventListener("click", () => {
+      lang = lang === "es" ? "en" : "es";
+      renderCard();
+      if (viewMode === "guide" && !stopped && mode !== "manual") {
+        const token = ++runToken;
+        speakCurrent(token, mode === "auto" ? () => {
+          if (token !== runToken || stopped || mode !== "auto") return;
+          const list = activeList();
+          const targetIdx = randomRepeat ? nextRandomIndex() : (idx + 1) % list.length;
+          animateTo(targetIdx, () => playStep(true));
+        } : null);
+      }
+    });
+
+    els.voiceBtn.addEventListener("click", () => {
+      voiceEnabled = !voiceEnabled;
+      if (!voiceEnabled) {
+        clearInterval(keepAliveId);
+        speechSynthesis.cancel();
+      }
+      renderCard();
+      if (voiceEnabled && !stopped && mode !== "manual") {
+        playStep(mode === "auto");
+      }
+    });
+
+    els.stopBtn.addEventListener("click", () => {
+      stopped = true;
+      runToken++;
+      clearTimers();
+      speechSynthesis.cancel();
+      hideHoverMeaning();
+      renderCard();
+      els.statusText.textContent = "Detenido";
+    });
+
+    document.addEventListener("mouseover", (e) => {
+      const target = e.target.closest(".abbr-hl");
+      if (target) {
+        showHoverMeaning(target.dataset.en || "", target.dataset.es || "");
+      }
+    });
+
+    document.addEventListener("focusin", (e) => {
+      const target = e.target.closest(".abbr-hl");
+      if (target) {
+        showHoverMeaning(target.dataset.en || "", target.dataset.es || "");
+      }
+    });
+
+    document.addEventListener("mouseout", (e) => {
+      const target = e.target.closest(".abbr-hl");
+      if (target && !target.contains(e.relatedTarget)) {
+        hideHoverMeaning();
+      }
+    });
+
+    document.addEventListener("focusout", (e) => {
+      if (e.target.closest && e.target.closest(".abbr-hl")) {
+        hideHoverMeaning();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !stopped && mode === "auto") {
+        requestWakeLock();
+        if (!speechSynthesis.speaking) playStep(true);
+      }
+    });
+
+    speechSynthesis.onvoiceschanged = loadEnglishVoices;
+    loadEnglishVoices();
+    shuffleQueue(items.length);
+    renderCard();
+    playStep(true);
+  </script>
+</body>
+</html>

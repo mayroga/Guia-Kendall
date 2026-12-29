@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kendall Reading Mode — Answers Only (EN Voice)</title>
   <style>
     :root {
@@ -212,6 +212,8 @@
       font-weight: 800;
       color: var(--accent);
       margin: 0 0 6px;
+      border-radius: 12px;
+      padding: 4px 10px;
     }
 
     .card.guide-mode .guide-subtitle {
@@ -219,6 +221,8 @@
       color: var(--accent-2);
       margin: 0 0 12px;
       font-weight: 700;
+      border-radius: 12px;
+      padding: 4px 10px;
     }
 
     .card.guide-mode .guide-grid {
@@ -251,6 +255,36 @@
     .card.guide-mode .guide-box ul, .card.guide-mode .guide-box ol {
       margin: 5px 0 0 18px;
       padding: 0;
+    }
+
+    .card.guide-mode .guide-box:hover,
+    .card.guide-mode .guide-box:focus-within,
+    .card.guide-mode .guide-table tr:hover,
+    .card.guide-mode .guide-highlight:hover {
+      outline: 3px solid var(--warn);
+      background: rgba(250, 204, 21, 0.14);
+      transform: scale(1.02);
+      z-index: 2;
+      transition: transform 0.2s ease, background 0.2s ease, outline-color 0.2s ease;
+    }
+
+    .card.guide-mode .guide-box:hover h3,
+    .card.guide-mode .guide-box:focus-within h3 {
+      font-size: clamp(1.3rem, 2vw, 1.7rem);
+      color: #fde047;
+    }
+
+    .card.guide-mode .guide-box:hover p,
+    .card.guide-mode .guide-box:hover li,
+    .card.guide-mode .guide-box:focus-within p,
+    .card.guide-mode .guide-box:focus-within li,
+    .card.guide-mode .guide-table tr:hover td,
+    .card.guide-mode .guide-table tr:hover th,
+    .card.guide-mode .guide-highlight:hover {
+      font-size: clamp(1.35rem, 2.3vw, 1.95rem);
+      line-height: 1.45;
+      color: #fef08a;
+      font-weight: 800;
     }
 
     .card.guide-mode .guide-table-wrap {
@@ -383,222 +417,6 @@
     @media (max-width: 680px) {
       .stage { padding: 20px 18px; }
       button, select { padding: 9px 12px; font-size: 0.95rem; }
-    }
-
-    /* === Ajustes RESPONSIVE para Tablets y Teléfonos (cualquier marca) === */
-    @media (max-width: 1024px) {
-      .topbar {
-        padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
-        gap: 6px;
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .topbar .group {
-        width: 100%;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        padding-bottom: 2px;
-      }
-
-      .topbar .group::-webkit-scrollbar {
-        display: none;
-      }
-
-      .topbar button,
-      .topbar select {
-        flex: 0 0 auto;
-        white-space: nowrap;
-        min-height: 40px;
-      }
-
-      .counter {
-        align-self: flex-end;
-        font-size: 0.95rem;
-      }
-
-      .stage {
-        padding: 18px 18px;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .sentence-main {
-        font-size: clamp(1.7rem, 4.4vw, 3.1rem);
-        line-height: 1.28;
-        word-wrap: break-word;
-        overflow-wrap: break-word;
-      }
-
-      .sentence-sub {
-        font-size: clamp(1.1rem, 2.5vw, 1.65rem);
-        margin-top: 16px;
-      }
-
-      .card.guide-mode .guide-grid {
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      }
-
-      .card.guide-mode .guide-table-wrap {
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .card.guide-mode .guide-table {
-        min-width: 580px;
-        font-size: 1rem;
-      }
-
-      .bottombar {
-        padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-        font-size: 0.88rem;
-      }
-    }
-
-    @media (max-width: 680px) {
-      .app {
-        height: 100dvh;
-        min-height: 100svh;
-      }
-
-      .topbar {
-        padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
-        gap: 5px;
-      }
-
-      .topbar .group {
-        gap: 6px;
-      }
-
-      .topbar button,
-      .topbar select {
-        padding: 7px 10px;
-        font-size: 0.85rem;
-        border-radius: 10px;
-        min-height: 36px;
-      }
-
-      .counter {
-        font-size: 0.85rem;
-        padding: 0 4px;
-      }
-
-      .stage {
-        padding: 14px 12px;
-        -webkit-mask-image: none;
-        mask-image: none;
-      }
-
-      .stage.guide-scroll {
-        padding: 12px 10px 44px;
-      }
-
-      .tag {
-        font-size: 0.8rem;
-        padding: 4px 10px;
-        margin-bottom: 12px;
-      }
-
-      .sentence-main {
-        font-size: clamp(1.35rem, 6.2vw, 2rem);
-        line-height: 1.3;
-      }
-
-      .sentence-sub {
-        font-size: clamp(1rem, 4.2vw, 1.3rem);
-        margin-top: 12px;
-        line-height: 1.38;
-      }
-
-      .sentence-sub.kw-tight {
-        font-size: clamp(1.15rem, 5vw, 1.55rem);
-      }
-
-      .kw-example {
-        font-size: clamp(0.95rem, 3.8vw, 1.15rem);
-      }
-
-      .card.guide-mode .guide-grid {
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
-
-      .card.guide-mode .guide-box {
-        padding: 12px;
-      }
-
-      .card.guide-mode .guide-table th,
-      .card.guide-mode .guide-table td {
-        padding: 10px 12px;
-        font-size: 0.92rem;
-      }
-
-      .card.guide-mode .guide-speaking p,
-      .card.guide-mode .guide-speaking li,
-      .card.guide-mode .guide-speaking td,
-      .card.guide-mode .guide-speaking th {
-        font-size: 1.05rem !important;
-      }
-
-      .hover-meaning-box {
-        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
-        width: 94vw;
-        padding: 12px 14px;
-        font-size: 1rem;
-        border-width: 2px;
-      }
-
-      .bottombar {
-        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
-        gap: 4px;
-        font-size: 0.78rem;
-      }
-
-      #voiceInfo {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 100%;
-      }
-    }
-
-    @media (max-height: 520px) and (orientation: landscape) {
-      .topbar {
-        padding: 4px 10px;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-      }
-
-      .topbar .group {
-        width: auto;
-        overflow: visible;
-      }
-
-      .stage {
-        padding: 10px 16px;
-      }
-
-      .tag {
-        margin-bottom: 8px;
-        padding: 3px 10px;
-        font-size: 0.78rem;
-      }
-
-      .sentence-main {
-        font-size: clamp(1.2rem, 4.2vh, 1.85rem);
-      }
-
-      .sentence-sub {
-        font-size: clamp(0.95rem, 3.2vh, 1.25rem);
-        margin-top: 8px;
-      }
-
-      .bottombar {
-        padding: 5px 12px;
-        font-size: 0.75rem;
-      }
     }
   </style>
 </head>
@@ -814,65 +632,67 @@
         subtitleEn: "Full command of the procurement cycle, budget control, ethics, and systems",
         htmlEs: `
           <div class="guide-grid">
-            <div class="guide-box" data-speak-es="Ciclo completo de compras. Desde recibir una solicitud de compra hasta emitir la Orden de Compra y cerrar la factura.">
-              <h3>Ciclo completo de compras</h3>
-              <p>Desde recibir una solicitud de compra hasta emitir la Orden de Compra y cerrar la factura.</p>
+            <div class="guide-box" data-speak-es="1. Ciclo completo de compras. Empieza cuando un parque pide un suministro, sigue con la Orden de Compra y termina cuando se revisa y se cierra la factura.">
+              <h3>1. Ciclo completo de compras</h3>
+              <p>Empieza cuando un parque pide un suministro, sigue con la Orden de Compra y termina cuando se revisa y se cierra la factura.</p>
             </div>
-            <div class="guide-box" data-speak-es="Reglas de competencia y cotizaciones. Obtener y comparar cotizaciones, por lo general tres cotizaciones, para asegurar el mejor precio y evitar favoritismos.">
-              <h3>Reglas de competencia y cotizaciones</h3>
-              <p>Obtener y comparar cotizaciones, por lo general tres cotizaciones, para asegurar el mejor precio y evitar favoritismos.</p>
+            <div class="guide-box" data-speak-es="2. Competencia y 3 cotizaciones. Primero se revisan contratos vigentes. Si no hay contrato, se piden tres cotizaciones iguales para asegurar un precio justo y evitar favoritismos.">
+              <h3>2. Competencia y 3 cotizaciones</h3>
+              <p>Primero se revisan contratos vigentes. Si no hay contrato, se piden tres cotizaciones iguales para asegurar un precio justo y evitar favoritismos.</p>
             </div>
-            <div class="guide-box" data-speak-es="Verificación de tres vías. Uno: Orden de Compra. Dos: comprobante de recepción o entrega. Tres: factura del proveedor.">
-              <h3>Verificación de 3 vías</h3>
+            <div class="guide-box" data-speak-es="3. Verificación de tres vías. Antes de pagar se revisan tres cosas: la Orden de Compra, el recibo de entrega y la factura del proveedor. Si una no coincide, el pago se detiene.">
+              <h3>3. Verificación de 3 vías</h3>
               <ol>
                 <li>Orden de Compra.</li>
-                <li>Comprobante de recepción o entrega.</li>
+                <li>Recibo de entrega.</li>
                 <li>Factura del proveedor.</li>
               </ol>
+              <p>Si una no coincide, el pago se detiene.</p>
             </div>
-            <div class="guide-box" data-speak-es="Control de presupuesto y fondos. Entender qué es una reserva de fondos, verificar disponibilidad en la cuenta y detectar cobros de más o de menos.">
-              <h3>Control de presupuesto y fondos</h3>
-              <p>Entender qué es una reserva de fondos, verificar disponibilidad en la cuenta y detectar cobros de más o de menos.</p>
+            <div class="guide-box" data-speak-es="4. Presupuesto y reserva de fondos. Antes de comprar se confirma que haya dinero disponible y se aparta. Después se revisa la factura para detectar cobros de más o de menos.">
+              <h3>4. Presupuesto y reserva de fondos</h3>
+              <p>Antes de comprar se confirma que haya dinero disponible y se aparta. Después se revisa la factura para detectar cobros de más o de menos.</p>
             </div>
-            <div class="guide-box" data-speak-es="Ética y cumplimiento público. Políticas anticorrupción, rechazar regalos o tratos preferenciales de proveedores y mantener registros listos para revisión.">
-              <h3>Ética y cumplimiento público</h3>
-              <p>Políticas anticorrupción, rechazar regalos o tratos preferenciales de proveedores y mantener registros listos para revisión.</p>
+            <div class="guide-box" data-speak-es="5. Ética y cumplimiento público. No se aceptan regalos ni favores, no se comparten ofertas de otros proveedores y todo se deja documentado para que el proceso sea transparente.">
+              <h3>5. Ética y cumplimiento público</h3>
+              <p>No se aceptan regalos ni favores, no se comparten ofertas de otros proveedores y todo se deja documentado para que el proceso sea transparente.</p>
             </div>
-            <div class="guide-box" data-speak-es="Herramientas y sistemas. Manejo de INFORMS, Excel para seguimiento, inventarios y gastos, portales de proveedores y archivo digital en PDF.">
-              <h3>Herramientas y sistemas</h3>
-              <p>Manejo de INFORMS, Excel para seguimiento, inventarios y gastos, portales de proveedores y archivo digital en PDF.</p>
+            <div class="guide-box" data-speak-es="6. Sistemas y archivo en PDF. Se usa INFORMS para las compras oficiales, Excel para llevar el control diario, portales de proveedores y carpetas en PDF para guardar toda la evidencia.">
+              <h3>6. Sistemas y archivo en PDF</h3>
+              <p>Se usa INFORMS para las compras oficiales, Excel para llevar el control diario, portales de proveedores y carpetas en PDF para guardar toda la evidencia.</p>
             </div>
           </div>
         `,
         htmlEn: `
           <div class="guide-grid">
-            <div class="guide-box" data-speak-en="Full procurement cycle. From receiving a requisition to issuing a Purchase Order and closing out the vendor invoice.">
-              <h3>Full Procurement Cycle</h3>
-              <p>From receiving a requisition to issuing a Purchase Order and closing out the vendor invoice.</p>
+            <div class="guide-box" data-speak-en="1. Full procurement cycle. It starts when a park requests a supply, moves to the Purchase Order, and finishes when the vendor invoice is checked and closed.">
+              <h3>1. Full Procurement Cycle</h3>
+              <p>It starts when a park requests a supply, moves to the Purchase Order, and finishes when the vendor invoice is checked and closed.</p>
             </div>
-            <div class="guide-box" data-speak-en="Competition and quotes rules. Gather and compare quotes, typically the three-quote rule, to verify fair pricing and prevent favoritism.">
-              <h3>Competition &amp; Quotes Rules</h3>
-              <p>Gather and compare quotes, typically the three-quote rule, to verify fair pricing and prevent favoritism.</p>
+            <div class="guide-box" data-speak-en="2. Competition and quotes rules. First you check active contracts. If there is no contract, you request three equal quotes to make sure the price is fair and prevent favoritism.">
+              <h3>2. Competition &amp; Quotes Rules</h3>
+              <p>First you check active contracts. If there is no contract, you request three equal quotes to make sure the price is fair and prevent favoritism.</p>
             </div>
-            <div class="guide-box" data-speak-en="Three-way match. One: Purchase Order. Two: Receiving Report. Three: Vendor Invoice.">
-              <h3>Three-Way Match</h3>
+            <div class="guide-box" data-speak-en="3. Three-way match. Before paying, you check three documents: the Purchase Order, the Receiving Report, and the Vendor Invoice. If any of them do not match, payment stays on hold.">
+              <h3>3. Three-Way Match</h3>
               <ol>
                 <li>Purchase Order.</li>
                 <li>Receiving Report.</li>
                 <li>Vendor Invoice.</li>
               </ol>
+              <p>If any of them do not match, payment stays on hold.</p>
             </div>
-            <div class="guide-box" data-speak-en="Budget and fund controls. Understand encumbrances, verify account funds, and catch overcharges or undercharges.">
-              <h3>Budget &amp; Fund Controls</h3>
-              <p>Understand encumbrances, verify account funds, and catch overcharges or undercharges.</p>
+            <div class="guide-box" data-speak-en="4. Budget and fund controls. Before buying, you confirm the money is available and reserve it. Afterward, you check the invoice to catch overcharges or undercharges.">
+              <h3>4. Budget &amp; Fund Controls</h3>
+              <p>Before buying, you confirm the money is available and reserve it. Afterward, you check the invoice to catch overcharges or undercharges.</p>
             </div>
-            <div class="guide-box" data-speak-en="Ethics and public compliance. Anti-corruption policies, declining gifts or preferential treatment, and keeping records ready for review.">
-              <h3>Ethics &amp; Public Compliance</h3>
-              <p>Anti-corruption policies, declining gifts or preferential treatment, and keeping records ready for review.</p>
+            <div class="guide-box" data-speak-en="5. Ethics and public compliance. You never accept gifts or favors, you never share competing bids, and you keep clear records so the process stays transparent.">
+              <h3>5. Ethics &amp; Public Compliance</h3>
+              <p>You never accept gifts or favors, you never share competing bids, and you keep clear records so the process stays transparent.</p>
             </div>
-            <div class="guide-box" data-speak-en="Tools and systems. INFORMS, Excel trackers, vendor portals, and PDF filing.">
-              <h3>Tools &amp; Systems</h3>
-              <p>INFORMS, Excel trackers, vendor portals, and PDF filing.</p>
+            <div class="guide-box" data-speak-en="6. Tools and systems. You use INFORMS for official orders, Excel to track daily tasks, vendor portals for bids, and PDF folders to keep every record ready.">
+              <h3>6. Tools &amp; Systems</h3>
+              <p>You use INFORMS for official orders, Excel to track daily tasks, vendor portals for bids, and PDF folders to keep every record ready.</p>
             </div>
           </div>
         `
@@ -885,57 +705,57 @@
         subtitleEn: "Daily operations across parks, warehouse, active contracts, and emergencies",
         htmlEs: `
           <div class="guide-grid">
-            <div class="guide-box" data-speak-es="Procesar solicitudes y órdenes. Revisar qué necesita cada parque, Kendall Warehouse o proyecto, confirmar descripción y cantidades, y emitir la orden de compra.">
-              <h3>Procesar solicitudes y órdenes</h3>
-              <p>Revisar qué necesita cada parque, Kendall Warehouse o proyecto, confirmar descripción y cantidades, y emitir la orden de compra.</p>
+            <div class="guide-box" data-speak-es="1. Procesar solicitudes y órdenes. Revisas qué necesita cada parque o Kendall Warehouse, confirmas cantidades y precios, y emites la Orden de Compra.">
+              <h3>1. Procesar solicitudes y órdenes</h3>
+              <p>Revisas qué necesita cada parque o Kendall Warehouse, confirmas cantidades y precios, y emites la Orden de Compra.</p>
             </div>
-            <div class="guide-box" data-speak-es="Detectar y corregir discrepancias. Si una factura llega con precio distinto o faltan artículos, detener el pago, pedir nota de crédito o corrección al proveedor y documentar todo.">
-              <h3>Detectar y corregir discrepancias</h3>
-              <p>Si una factura llega con precio distinto o faltan artículos, detener el pago, pedir nota de crédito o corrección al proveedor y documentar todo.</p>
+            <div class="guide-box" data-speak-es="2. Revisar contratos activos. Antes de pedir cotizaciones afuera, compruebas si el producto ya tiene un contrato vigente del Condado.">
+              <h3>2. Revisar contratos activos</h3>
+              <p>Antes de pedir cotizaciones afuera, compruebas si el producto ya tiene un contrato vigente del Condado.</p>
             </div>
-            <div class="guide-box" data-speak-es="Gestionar contratos activos. Verificar si un producto o servicio ya está cubierto por un contrato vigente de Miami-Dade antes de comprar por fuera.">
-              <h3>Gestionar contratos activos</h3>
-              <p>Verificar si un producto o servicio ya está cubierto por un contrato vigente de Miami-Dade antes de comprar por fuera.</p>
+            <div class="guide-box" data-speak-es="3. Coordinar con almacén. Hablas con recepción para dar seguimiento a las entregas y confirmar que todo llegó completo y seguro.">
+              <h3>3. Coordinar con almacén</h3>
+              <p>Hablas con recepción para dar seguimiento a las entregas y confirmar que todo llegó completo y seguro.</p>
             </div>
-            <div class="guide-box" data-speak-es="Coordinar con almacén y operaciones. Dar seguimiento a entregas urgentes y confirmar que la mercancía llegó en buen estado y bajo normas de seguridad.">
-              <h3>Coordinar con almacén y operaciones</h3>
-              <p>Dar seguimiento a entregas urgentes y confirmar que la mercancía llegó en buen estado y bajo normas de seguridad.</p>
+            <div class="guide-box" data-speak-es="4. Detectar y corregir discrepancias. Si una factura trae un precio distinto o faltan cajas, detienes el pago, pides corrección o nota de crédito y lo dejas anotado.">
+              <h3>4. Detectar y corregir discrepancias</h3>
+              <p>Si una factura trae un precio distinto o faltan cajas, detienes el pago, pides corrección o nota de crédito y lo dejas anotado.</p>
             </div>
-            <div class="guide-box" data-speak-es="Mantener archivos limpios. Guardar cada cotización, correo de aprobación, orden, recibo y factura en orden cronológico y digital.">
-              <h3>Mantener archivos limpios</h3>
-              <p>Guardar cada cotización, correo de aprobación, orden, recibo y factura en orden cronológico y digital.</p>
+            <div class="guide-box" data-speak-es="5. Mantener archivos limpios. Guardas cada cotización, correo, orden, recibo y factura en su carpeta digital en PDF.">
+              <h3>5. Mantener archivos limpios</h3>
+              <p>Guardas cada cotización, correo, orden, recibo y factura en su carpeta digital en PDF.</p>
             </div>
-            <div class="guide-box" data-speak-es="Apoyar en emergencias. Agilizar compras esenciales siguiendo procedimientos de emergencia alineados con protocolos federales de manejo de incidentes en temporada de huracanes.">
-              <h3>Apoyar en emergencias</h3>
-              <p>Agilizar compras esenciales siguiendo procedimientos de emergencia alineados con protocolos federales de manejo de incidentes en temporada de huracanes.</p>
+            <div class="guide-box" data-speak-es="6. Apoyar en emergencias. En temporada de huracanes agilizan las compras urgentes siguiendo las reglas de emergencia y dejando constancia de todo.">
+              <h3>6. Apoyar en emergencias</h3>
+              <p>En temporada de huracanes agilizas las compras urgentes siguiendo las reglas de emergencia y dejando constancia de todo.</p>
             </div>
           </div>
         `,
         htmlEn: `
           <div class="guide-grid">
-            <div class="guide-box" data-speak-en="Process requisitions and purchase orders. Review requests for parks, Kendall Warehouse, or projects, verify descriptions and quantities, and issue purchase orders.">
-              <h3>Process Requisitions &amp; POs</h3>
-              <p>Review requests for parks, Kendall Warehouse, or projects, verify descriptions and quantities, and issue purchase orders.</p>
+            <div class="guide-box" data-speak-en="1. Process requisitions and POs. You review what each park or Kendall Warehouse needs, confirm quantities and prices, and issue the Purchase Order.">
+              <h3>1. Process Requisitions &amp; POs</h3>
+              <p>You review what each park or Kendall Warehouse needs, confirm quantities and prices, and issue the Purchase Order.</p>
             </div>
-            <div class="guide-box" data-speak-en="Catch and resolve discrepancies. If an invoice has a wrong price or missing items, place a payment hold, request a credit memo or corrected bill, and log everything.">
-              <h3>Catch &amp; Resolve Discrepancies</h3>
-              <p>If an invoice has a wrong price or missing items, place a payment hold, request a credit memo or corrected bill, and log everything.</p>
+            <div class="guide-box" data-speak-en="2. Check active contracts. Before asking for outside quotes, you check if the item is already covered under an active County contract.">
+              <h3>2. Check Active Contracts</h3>
+              <p>Before asking for outside quotes, you check if the item is already covered under an active County contract.</p>
             </div>
-            <div class="guide-box" data-speak-en="Check active contracts. Verify whether an item or service is already covered under an active Miami-Dade contract before buying outside.">
-              <h3>Check Active Contracts</h3>
-              <p>Verify whether an item or service is already covered under an active Miami-Dade contract before buying outside.</p>
+            <div class="guide-box" data-speak-en="3. Coordinate with warehouse. You follow up with receiving to track urgent deliveries and make sure everything arrives complete and safe.">
+              <h3>3. Coordinate with Warehouse</h3>
+              <p>You follow up with receiving to track urgent deliveries and make sure everything arrives complete and safe.</p>
             </div>
-            <div class="guide-box" data-speak-en="Coordinate with warehouse. Track urgent deliveries and confirm goods arrived in good condition under safety standards.">
-              <h3>Coordinate with Warehouse</h3>
-              <p>Track urgent deliveries and confirm goods arrived in good condition under safety standards.</p>
+            <div class="guide-box" data-speak-en="4. Catch and resolve discrepancies. If an invoice has a wrong price or items are missing, you hold payment, ask for a corrected bill or credit memo, and log it.">
+              <h3>4. Catch &amp; Resolve Discrepancies</h3>
+              <p>If an invoice has a wrong price or items are missing, you hold payment, ask for a corrected bill or credit memo, and log it.</p>
             </div>
-            <div class="guide-box" data-speak-en="Keep clean digital files. File, save, and keep every quote, approval email, purchase order, receiving log, and invoice in chronological PDF folders.">
-              <h3>Keep Clean Digital Files</h3>
-              <p>File, save, and keep every quote, approval email, PO, receiving log, and invoice in chronological PDF folders.</p>
+            <div class="guide-box" data-speak-en="5. Keep clean digital files. You save every quote, email, Purchase Order, receiving report, and invoice inside one PDF folder.">
+              <h3>5. Keep Clean Digital Files</h3>
+              <p>You save every quote, email, Purchase Order, receiving report, and invoice inside one PDF folder.</p>
             </div>
-            <div class="guide-box" data-speak-en="Support emergency buying. Expedite essential supplies under emergency procedures aligned with federal hurricane incident protocols.">
-              <h3>Support Emergency Buying</h3>
-              <p>Expedite essential supplies under emergency procedures aligned with federal hurricane incident protocols.</p>
+            <div class="guide-box" data-speak-en="6. Support emergency buying. During hurricane season, you speed up essential orders following emergency rules and keeping clear records.">
+              <h3>6. Support Emergency Buying</h3>
+              <p>During hurricane season, you speed up essential orders following emergency rules and keeping clear records.</p>
             </div>
           </div>
         `
@@ -1089,71 +909,57 @@
         subtitleEn: "Step-by-step workflow to protect inventory and budget at Kendall Warehouse",
         htmlEs: `
           <div class="guide-grid">
-            <div class="guide-box" data-speak-es="1. Inspeccionar y anotar al recibir. No firmar recibido conforme si hay cajas abiertas, mojadas, golpeadas o faltantes. Anotar qué falta o está dañado antes de que se vaya el transportista y separar la mercancía dañada.">
-              <h3>1. Inspeccionar y anotar al recibir</h3>
-              <ul>
-                <li>No firmar recibido conforme si hay cajas abiertas, mojadas, golpeadas o faltantes.</li>
-                <li>Anotar qué falta o está dañado antes de que se vaya el transportista.</li>
-                <li>Separar la mercancía dañada en un área de retención.</li>
-              </ul>
+            <div class="guide-box" data-speak-es="1. Inspeccionar al recibir. Si llegan cajas abiertas, mojadas, dañadas o faltantes, no se firma como recibido completo. Se anota qué falta o qué está roto antes de que se vaya el chofer y se separa lo dañado.">
+              <h3>1. Inspeccionar al recibir</h3>
+              <p>Si llegan cajas abiertas, mojadas, dañadas o faltantes, no se firma como recibido completo. Se anota qué falta o qué está roto antes de que se vaya el chofer y se separa lo dañado.</p>
             </div>
-            <div class="guide-box" data-speak-es="2. Tomar evidencia visual y escrita. Tomar fotos claras de cajas, daños y etiquetas, y guardar el reporte con el conteo exacto.">
-              <h3>2. Tomar evidencia visual y escrita</h3>
-              <ul>
-                <li>Tomar fotos claras de cajas, daños y etiquetas.</li>
-                <li>Guardar el reporte con el conteo exacto.</li>
-              </ul>
+            <div class="guide-box" data-speak-es="2. Tomar fotos y contar. Se toman fotos claras de las cajas, daños y etiquetas, y se guarda el reporte con el conteo real.">
+              <h3>2. Tomar fotos y contar</h3>
+              <p>Se toman fotos claras de las cajas, daños y etiquetas, y se guarda el reporte con el conteo real.</p>
             </div>
-            <div class="guide-box" data-speak-es="3. Poner el pago en pausa. Como el recibo físico no coincide con la orden, el cruce de tres vías no pasa. Colocar en pausa en el sistema y en Excel.">
-              <h3>3. Poner el pago en pausa</h3>
-              <p>Como el recibo físico no coincide con la orden, el cruce de tres vías no pasa. Colocar en pausa en el sistema y en Excel.</p>
+            <div class="guide-box" data-speak-es="3. Pausar el pago. Como no llegó todo bien, el cruce de tres vías no pasa y se pone en pausa en el sistema y en Excel.">
+              <h3>3. Pausar el pago</h3>
+              <p>Como no llegó todo bien, el cruce de tres vías no pasa y se pone en pausa en el sistema y en Excel.</p>
             </div>
-            <div class="guide-box" data-speak-es="4. Notificar al proveedor por escrito. Correo formal en las primeras 24 horas adjuntando número de orden, recibo anotado y fotos. Pedir reemplazo sin costo o nota de crédito.">
-              <h3>4. Notificar al proveedor por escrito</h3>
-              <p>Correo formal en las primeras 24 horas adjuntando número de orden, recibo anotado y fotos. Pedir reemplazo sin costo o nota de crédito.</p>
+            <div class="guide-box" data-speak-es="4. Escribir al proveedor en 24 horas. Se envía un correo con el número de orden, el recibo anotado y las fotos pidiendo reemplazo sin costo o nota de crédito.">
+              <h3>4. Escribir al proveedor en 24 horas</h3>
+              <p>Se envía un correo con el número de orden, el recibo anotado y las fotos pidiendo reemplazo sin costo o nota de crédito.</p>
             </div>
-            <div class="guide-box" data-speak-es="5. Guardar la documentación. Reunir en una sola carpeta digital en PDF la orden, fotos, recibo firmado, correos y nota de crédito o guía del reenvío.">
-              <h3>5. Guardar la documentación</h3>
-              <p>Reunir en una sola carpeta digital en PDF la orden, fotos, recibo firmado, correos y nota de crédito o guía del reenvío.</p>
+            <div class="guide-box" data-speak-es="5. Guardar todo en PDF. Se reúnen en una carpeta la orden, las fotos, el recibo, los correos y la nota de crédito o guía del reenvío.">
+              <h3>5. Guardar todo en PDF</h3>
+              <p>Se reúnen en una carpeta la orden, las fotos, el recibo, los correos y la nota de crédito o guía del reenvío.</p>
             </div>
-            <div class="guide-box" data-speak-es="6. Cerrar el caso y liberar pago. Cuando llegue el reemplazo en buen estado o la nota de crédito, repetir el cruce de tres vías, aprobar pago y cerrar el seguimiento.">
-              <h3>6. Cerrar el caso y liberar pago</h3>
-              <p>Cuando llegue el reemplazo en buen estado o la nota de crédito, repetir el cruce de tres vías, aprobar pago y cerrar el seguimiento.</p>
+            <div class="guide-box" data-speak-es="6. Revisar de nuevo y pagar. Cuando llega el reemplazo en buen estado o la nota de crédito, se vuelve a revisar todo, se libera el pago y se cierra el caso.">
+              <h3>6. Revisar de nuevo y pagar</h3>
+              <p>Cuando llega el reemplazo en buen estado o la nota de crédito, se vuelve a revisar todo, se libera el pago y se cierra el caso.</p>
             </div>
           </div>
         `,
         htmlEn: `
           <div class="guide-grid">
-            <div class="guide-box" data-speak-en="1. Inspect and note on arrival. Do not sign clean receipt if cartons are open, wet, crushed, or short. Note exact shortages or damage before the driver leaves and move damaged stock to the hold area.">
-              <h3>1. Inspect &amp; Note on Arrival</h3>
-              <ul>
-                <li>Do not sign clean receipt if cartons are open, wet, crushed, or short.</li>
-                <li>Note exact shortages or damage before the driver leaves.</li>
-                <li>Move damaged stock to the hold area.</li>
-              </ul>
+            <div class="guide-box" data-speak-en="1. Inspect on arrival. If boxes are open, wet, crushed, or missing, do not sign as received OK. Write down what is missing or damaged before the driver leaves, and move damaged items aside.">
+              <h3>1. Inspect on Arrival</h3>
+              <p>If boxes are open, wet, crushed, or missing, do not sign as received OK. Write down what is missing or damaged before the driver leaves, and move damaged items aside.</p>
             </div>
-            <div class="guide-box" data-speak-en="2. Capture photo and count proof. Take clear photos of cartons, damage, and shipping labels, and save the warehouse count report.">
-              <h3>2. Capture Photo &amp; Count Proof</h3>
-              <ul>
-                <li>Take clear photos of cartons, damage, and shipping labels.</li>
-                <li>Save the warehouse count report.</li>
-              </ul>
+            <div class="guide-box" data-speak-en="2. Take photos and count. Take clear photos of the boxes, damage, and labels, and save the exact count report.">
+              <h3>2. Take Photos &amp; Count</h3>
+              <p>Take clear photos of the boxes, damage, and labels, and save the exact count report.</p>
             </div>
-            <div class="guide-box" data-speak-en="3. Place payment hold. Because physical receipt fails the three-way match, mark On Hold in the system and Excel tracker.">
-              <h3>3. Place Payment Hold</h3>
-              <p>Because physical receipt fails the three-way match, mark On Hold in the system and Excel tracker.</p>
+            <div class="guide-box" data-speak-en="3. Hold payment. Because the shipment does not match the order, put payment on hold in the system and in Excel.">
+              <h3>3. Hold Payment</h3>
+              <p>Because the shipment does not match the order, put payment on hold in the system and in Excel.</p>
             </div>
-            <div class="guide-box" data-speak-en="4. Notify vendor within 24 hours. Send written notice with purchase order number, annotated receipt, and photos requesting a replacement or credit memo.">
-              <h3>4. Notify Vendor Within 24 Hours</h3>
-              <p>Send written notice with PO number, annotated receipt, and photos requesting a replacement or credit memo.</p>
+            <div class="guide-box" data-speak-en="4. Email the vendor within 24 hours. Send the Purchase Order number, signed receipt, and photos asking for a free replacement or credit memo.">
+              <h3>4. Email Vendor Within 24 Hours</h3>
+              <p>Send the Purchase Order number, signed receipt, and photos asking for a free replacement or credit memo.</p>
             </div>
-            <div class="guide-box" data-speak-en="5. File documentation. Keep purchase order, photos, signed receipt, emails, and credit memo or reshipment tracking in one PDF folder.">
-              <h3>5. File Documentation</h3>
-              <p>Keep PO, photos, signed receipt, emails, and credit memo or reshipment tracking in one PDF folder.</p>
+            <div class="guide-box" data-speak-en="5. Save everything in PDF. Keep the Purchase Order, photos, receipt, emails, and credit memo or replacement tracking in one folder.">
+              <h3>5. Save Everything in PDF</h3>
+              <p>Keep the Purchase Order, photos, receipt, emails, and credit memo or replacement tracking in one folder.</p>
             </div>
-            <div class="guide-box" data-speak-en="6. Close and release payment. Once replacement goods or credit memo clear the three-way match, approve payment and close the tracker.">
-              <h3>6. Close &amp; Release Payment</h3>
-              <p>Once replacement goods or credit memo clear the three-way match, approve payment and close the tracker.</p>
+            <div class="guide-box" data-speak-en="6. Recheck and pay. Once the replacement arrives in good shape or the credit memo is ready, repeat the three-way match, release payment, and close the case.">
+              <h3>6. Recheck &amp; Pay</h3>
+              <p>Once the replacement arrives in good shape or the credit memo is ready, repeat the three-way match, release payment, and close the case.</p>
             </div>
           </div>
         `
@@ -1166,41 +972,41 @@
         subtitleEn: "Interview-ready ethics response",
         htmlEs: `
           <div class="guide-grid">
-            <div class="guide-box" data-speak-es="Rechazaría amablemente el regalo o el trato preferencial de inmediato y le recordaría al proveedor las normas éticas y de competencia del condado. Todos los proveedores deben seguir los mismos criterios, como tres cotizaciones y comparaciones documentadas. Luego registraría el contacto y lo reportaría a mi supervisor o al área de cumplimiento para mantener el expediente transparente.">
-              <h3>Respuesta directa</h3>
-              <p>Rechazaría amablemente el regalo o el trato preferencial de inmediato y le recordaría al proveedor las normas éticas y de competencia del condado. Todos los proveedores deben seguir los mismos criterios, como tres cotizaciones y comparaciones documentadas. Luego registraría el contacto y lo reportaría a mi supervisor o al área de cumplimiento para mantener el expediente transparente.</p>
+            <div class="guide-box" data-speak-es="1. Qué diría en la entrevista. Rechazaría amablemente el regalo o el trato preferencial de inmediato y le recordaría al proveedor las normas éticas del condado. Todos deben competir en igualdad de condiciones, con las mismas reglas y tres cotizaciones. Luego dejaría constancia por escrito y lo reportaría a mi supervisor.">
+              <h3>1. Qué diría en la entrevista</h3>
+              <p>Rechazaría amablemente el regalo o el trato preferencial de inmediato y le recordaría al proveedor las normas éticas del condado. Todos deben competir en igualdad de condiciones, con las mismas reglas y tres cotizaciones. Luego dejaría constancia por escrito y lo reportaría a mi supervisor.</p>
             </div>
-            <div class="guide-box" data-speak-es="Puntos clave. Rechazo inmediato y cordial. Igualdad de condiciones para todos los proveedores. Trazabilidad y escalamiento según el procedimiento.">
-              <h3>Puntos clave</h3>
+            <div class="guide-box" data-speak-es="2. Qué recordar. Decir no con respeto desde el primer momento, tratar igual a todos los proveedores y reportar siempre por escrito.">
+              <h3>2. Qué recordar</h3>
               <ul>
-                <li>Rechazo inmediato y cordial.</li>
-                <li>Igualdad de condiciones para todos los proveedores.</li>
-                <li>Trazabilidad y escalamiento según el procedimiento.</li>
+                <li>Decir no con respeto desde el primer momento.</li>
+                <li>Tratar igual a todos los proveedores.</li>
+                <li>Reportar siempre por escrito.</li>
               </ul>
             </div>
-            <div class="guide-box" data-speak-es="Si el regalo ya llegó por correo, no lo abriría ni lo usaría para beneficio personal; lo documentaría, avisaría a mi supervisor y seguiría el procedimiento de devolución o disposición del condado.">
-              <h3>Si el regalo ya llegó por correo</h3>
-              <p>No lo abriría ni lo usaría para beneficio personal; lo documentaría, avisaría a mi supervisor y seguiría el procedimiento de devolución o disposición del condado.</p>
+            <div class="guide-box" data-speak-es="3. Si el regalo llega por correo. No lo abriría ni lo usaría; le avisaría a mi supervisor, lo documentaría y seguiría el proceso del condado para devolverlo.">
+              <h3>3. Si el regalo llega por correo</h3>
+              <p>No lo abriría ni lo usaría; le avisaría a mi supervisor, lo documentaría y seguiría el proceso del condado para devolverlo.</p>
             </div>
           </div>
         `,
         htmlEn: `
           <div class="guide-grid">
-            <div class="guide-box" data-speak-en="I would politely decline the gift or preferential treatment right away and remind the vendor of county procurement ethics and competitive rules. Every vendor must follow the same standards, like three quotes and documented comparisons. Then I would log the interaction and report it to my supervisor or compliance officer so the record stays transparent.">
-              <h3>Direct Response</h3>
-              <p>I would politely decline the gift or preferential treatment right away and remind the vendor of county procurement ethics and competitive rules. Every vendor must follow the same standards, like three quotes and documented comparisons. Then I would log the interaction and report it to my supervisor or compliance officer so the record stays transparent.</p>
+            <div class="guide-box" data-speak-en="1. What I would say in the interview. I would politely decline the gift or favor right away and remind the vendor of County ethics rules. Every vendor must compete fairly under the same rules and three quotes. Then I would log it and report it to my supervisor.">
+              <h3>1. What I Would Say</h3>
+              <p>I would politely decline the gift or favor right away and remind the vendor of County ethics rules. Every vendor must compete fairly under the same rules and three quotes. Then I would log it and report it to my supervisor.</p>
             </div>
-            <div class="guide-box" data-speak-en="Key points. Immediate, polite refusal. Equal competition for every vendor. Documentation and escalation per policy.">
-              <h3>Key Points</h3>
+            <div class="guide-box" data-speak-en="2. What to remember. Say no politely right away, treat every vendor the same, and always report it in writing.">
+              <h3>2. What to Remember</h3>
               <ul>
-                <li>Immediate, polite refusal.</li>
-                <li>Equal competition for every vendor.</li>
-                <li>Documentation and escalation per policy.</li>
+                <li>Say no politely right away.</li>
+                <li>Treat every vendor the same.</li>
+                <li>Always report it in writing.</li>
               </ul>
             </div>
-            <div class="guide-box" data-speak-en="If an unsolicited item arrived by mail, I would not open or use it for personal gain; I would document it, notify my supervisor, and follow county return or disposal procedures.">
-              <h3>If an Item Arrives by Mail</h3>
-              <p>If an unsolicited item arrived by mail, I would not open or use it for personal gain; I would document it, notify my supervisor, and follow county return or disposal procedures.</p>
+            <div class="guide-box" data-speak-en="3. If a gift arrives by mail. I would not open or use it; I would tell my supervisor, document it, and follow County rules to return it.">
+              <h3>3. If a Gift Arrives by Mail</h3>
+              <p>I would not open or use it; I would tell my supervisor, document it, and follow County rules to return it.</p>
             </div>
           </div>
         `
@@ -1231,13 +1037,24 @@
 
     function cleanTextForSpeech(raw) {
       let t = String(raw || "");
-      t = t.replace(/\(([^)]*)\)/g, " ");
-      t = t.replace(/[\/\\|•·]/g, " ");
+      const isEs = (typeof lang !== "undefined" && lang === "es");
+      t = t.replace(/\$(\d+)\.00\b/g, (_, n) => isEs ? `${n} dólares` : `${n} dollars`);
+      t = t.replace(/\$(\d+(?:\.\d{1,2})?)\b/g, (_, n) => isEs ? `${n} dólares` : `${n} dollars`);
+      t = t.replace(/\+/g, isEs ? " más " : " plus ");
+      t = t.replace(/\=/g, isEs ? " es igual a " : " equals ");
+      t = t.replace(/\bvs\.?\b/gi, isEs ? " contra " : " versus ");
+      t = t.replace(/\/box\b/gi, isEs ? " por caja" : " per box");
+      t = t.replace(/\/caja\b/gi, " por caja");
+      t = t.replace(/\(([^)]*)\)/g, " $1 ");
+      t = t.replace(/[\/\\|•·""“”''‘’\[\]{}]/g, " ");
       t = t.replace(/\s+—\s+|\s+-\s+/g, ", ");
       t = t.replace(/\.{2,}/g, " ");
-      t = t.replace(/\bPO\b/g, (m) => /purchase order/i.test(t) ? "" : "Purchase Order");
-      t = t.replace(/\bPDF\b/g, (m) => /portable document format/i.test(t) ? "" : "PDF");
-      t = t.replace(/\s+,/g, ",");
+      t = t.replace(/\bPO\b/g, () => /purchase order/i.test(t) ? "" : (isEs ? "Orden de Compra" : "Purchase Order"));
+      t = t.replace(/\bOC\b/g, () => /orden de compra/i.test(t) ? "" : "Orden de Compra");
+      t = t.replace(/\bPDFs?\b/gi, () => isEs ? "P D F" : "PDF");
+      t = t.replace(/\b0+\b/g, "");
+      t = t.replace(/\s+,\s*/g, ", ");
+      t = t.replace(/,\s*$/g, "");
       t = t.replace(/\s{2,}/g, " ").trim();
       return t;
     }
@@ -1379,8 +1196,10 @@
     function loadEnglishVoices() {
       const voices = speechSynthesis.getVoices() || [];
       const us = voices.filter(v => /en[-_]US/i.test(v.lang));
-      enVoices = us.length ? us : voices.filter(v => /^en/i.test(v.lang));
-      const preferred = enVoices.find(v => /guy|christopher|aria|jenny|natural|google us english/i.test(v.name)) || enVoices[0];
+      const base = us.length ? us : voices.filter(v => /^en/i.test(v.lang));
+      const natural = base.filter(v => /guy|christopher|aria|jenny|natural|google us english/i.test(v.name));
+      enVoices = natural.length ? natural : base;
+      const preferred = enVoices[0];
       els.voiceInfo.textContent = preferred ? `Voice: ${preferred.name}` : "Voice: EN-US";
     }
 
@@ -1432,7 +1251,7 @@
         const gTitle = lang === "es" ? item.title : (item.titleEn || item.title);
         const gSub = lang === "es" ? item.subtitle : (item.subtitleEn || item.subtitle);
         const gHtml = lang === "es" ? item.htmlEs : item.htmlEn;
-        els.guideContainer.innerHTML = `<h2 class="guide-title">${gTitle}</h2><p class="guide-subtitle">${gSub}</p>${gHtml}`;
+        els.guideContainer.innerHTML = `<h2 class="guide-title" data-speak-es="${escapeHtml(item.title)}" data-speak-en="${escapeHtml(item.titleEn || item.title)}">${gTitle}</h2><p class="guide-subtitle" data-speak-es="${escapeHtml(item.subtitle)}" data-speak-en="${escapeHtml(item.subtitleEn || item.subtitle)}">${gSub}</p>${gHtml}`;
       } else {
         els.mainSentence.classList.remove("hidden");
         els.guideContainer.classList.add("hidden");
@@ -1594,16 +1413,20 @@
         return;
       }
 
-      const rawEx = viewMode === "keywords" ? (lang === "es" ? (item.exEs || "") : (item.exEn || "")) : "";
-      const rawText = viewMode === "keywords"
-        ? (rawEx ? `${item.term}. ${rawEx}` : item.term)
-        : item.en;
+      let rawText;
+      if (viewMode === "keywords") {
+        if (lang === "es") {
+          const ex = item.exEs ? ` Por ejemplo: ${item.exEs}` : "";
+          rawText = `${item.term}, que significa ${item.es}. ${item.fullEs}.${ex}`;
+        } else {
+          const ex = item.exEn ? ` For example: ${item.exEn}` : "";
+          rawText = `${item.term}. ${item.fullEn}.${ex}`;
+        }
+      } else {
+        rawText = item.en;
+      }
       const speechLang = viewMode === "keywords" ? (lang === "es" ? "es-US" : "en-US") : "en-US";
-      const textToSpeak = cleanTextForSpeech(rawText)
-        .replace(/[$+=<>]/g, " ")
-        .replace(/[.,;:!?'"()\[\]{}]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+      const textToSpeak = cleanTextForSpeech(rawText);
 
       if (!voiceEnabled || stopped) {
         timerId = setTimeout(() => {
